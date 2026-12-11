@@ -1,0 +1,48 @@
+{
+  "_note": "Starter lexicon. Alias lists are a first guess: after your first real transcripts, add the spellings the models actually produce (that is how the benchmark stays fair). Prices are round numbers and quantities are 3-10 on purpose: see docs/LIMITATIONS.md.",
+  "brands": [
+    {"name": "Nike", "aliases": ["nike", "नाइकी", "नाइक", "नाईकी"]},
+    {"name": "Adidas", "aliases": ["adidas", "एडिडास", "अडिडास"]},
+    {"name": "Puma", "aliases": ["puma", "प्यूमा", "पूमा"]},
+    {"name": "boAt", "aliases": ["boat", "बोट", "बोएट"]},
+    {"name": "Samsung", "aliases": ["samsung", "सैमसंग"]},
+    {"name": "Apple", "aliases": ["apple", "एप्पल", "ऐप्पल"]},
+    {"name": "Redmi", "aliases": ["redmi", "रेडमी"]},
+    {"name": "Realme", "aliases": ["realme", "रियलमी", "रीयलमी"]},
+    {"name": "OnePlus", "aliases": ["oneplus", "one plus", "वनप्लस"]},
+    {"name": "Mamaearth", "aliases": ["mamaearth", "mama earth", "मामाअर्थ"]},
+    {"name": "Lakme", "aliases": ["lakme", "लैक्मे", "लैकमे"]},
+    {"name": "Amul", "aliases": ["amul", "अमूल"]},
+    {"name": "Maggi", "aliases": ["maggi", "मैगी"]},
+    {"name": "Titan", "aliases": ["titan", "टाइटन"]},
+    {"name": "Wildcraft", "aliases": ["wildcraft", "wild craft", "वाइल्डक्राफ्ट"]},
+    {"name": "Bata", "aliases": ["bata", "बाटा"]},
+    {"name": "Zudio", "aliases": ["zudio", "जुडियो"]},
+    {"name": "Fabindia", "aliases": ["fabindia", "fab india", "फैबइंडिया"]},
+    {"name": "Noise", "aliases": ["noise", "नॉइज", "नोइज"]},
+    {"name": "Himalaya", "aliases": ["himalaya", "हिमालया"]}
+  ],
+  "products": [
+    {"name": "shoes", "aliases": ["shoes", "shoe", "जूते", "जूता", "शूज"]},
+    {"name": "t-shirt", "aliases": ["tshirt", "t shirt", "टीशर्ट", "टी शर्ट"]},
+    {"name": "jeans", "aliases": ["jeans", "जीन्स"]},
+    {"name": "headphones", "aliases": ["headphones", "headphone", "हेडफोन", "हेडफोन्स"]},
+    {"name": "charger", "aliases": ["charger", "चार्जर"]},
+    {"name": "kurta", "aliases": ["kurta", "कुर्ता"]},
+    {"name": "shampoo", "aliases": ["shampoo", "शैम्पू", "शैंपू"]},
+    {"name": "backpack", "aliases": ["backpack", "बैकपैक"]},
+    {"name": "watch", "aliases": ["watch", "वॉच", "घड़ी"]},
+    {"name": "earbuds", "aliases": ["earbuds", "earbud", "ईयरबड्स"]}
+  ],
+  "prices": [200, 300, 500, 600, 700, 800, 1000, 2000, 3000, 5000, 10000],
+  "quantities": [3, 4, 5, 6, 10],
+  "templates": [
+    {"id": "t1", "text": "mujhe {price} se kam ka {brand} {product} dikhao", "entities": ["brand", "product", "price"]},
+    {"id": "t2", "text": "{brand} ke {qty} {product} cart mein add kar do", "entities": ["brand", "qty", "product"]},
+    {"id": "t3", "text": "kya {brand} ka {product} {price_n} rupaye mein mil jayega", "entities": ["brand", "product", "price"]},
+    {"id": "t4", "text": "{product} dikhao, {brand} ka, {price} ke andar", "entities": ["product", "brand", "price"]},
+    {"id": "t5", "text": "{qty} {product} chahiye, {brand} wale, budget {price} tak", "entities": ["qty", "product", "brand", "price"]},
+    {"id": "t6", "text": "order cancel karo, {brand} ka {product} {price_n} ka tha", "entities": ["brand", "product", "price"]},
+    {"id": "t7", "text": "{brand} {product} ki price {price} se kam ho to alert lagao", "entities": ["brand", "product", "price"]}
+  ]
+}

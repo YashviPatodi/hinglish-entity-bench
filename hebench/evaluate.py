@@ -1,0 +1,79 @@
+"""Evaluate a Whisper model (or saved hypotheses) on a manifest split.
+
+Examples:
+  python -m hebench.evaluate --manifest data/manifest.jsonl --audio-root data --split test \
+      --model openai/whisper-small --language en --name base-small-en --out results
+  python -m hebench.evaluate --manifest data/manifest.jsonl --split test \
+      --hyps results/base-small-en.hyps.jsonl --name rescored --out results
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+
+from .asr import ReplayTranscriber
+from .data import load_manifest, validate
+from .metrics import aggregate, bootstrap_ci, breakdown, score_utterance
+
+
+def run_eval(items, transcriber, audio_root: str = ".") -> tuple[list, list[str]]:
+    paths = [str(Path(audio_root) / u.audio) for u in items]
+    hyps = transcriber.transcribe(paths)
+    return [score_utterance(u, h) for u, h in zip(items, hyps)], hyps
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--audio-root", default=".")
+    ap.add_argument("--split", default="test", choices=["train", "dev", "test"])
+    ap.add_argument("--model", default="openai/whisper-small")
+    ap.add_argument("--adapter", default=None, help="LoRA adapter directory")
+    ap.add_argument("--language", default=None, help="hi | en | (omit for auto)")
+    ap.add_argument("--hyps", default=None, help="score saved hypotheses instead of running a model")
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--out", default="results")
+    ap.add_argument("--n-boot", type=int, default=1000)
+    args = ap.parse_args()
+
+    items = [u for u in load_manifest(args.manifest) if u.split == args.split]
+    if not items:
+        raise SystemExit(f"no utterances in split {args.split!r}; run hebench.split first")
+    errors, warnings = validate(items, args.audio_root, check_audio=args.hyps is None)
+    if errors:
+        raise SystemExit("manifest errors:\n" + "\n".join(errors[:20]))
+
+    if args.hyps:
+        transcriber = ReplayTranscriber(args.hyps, [u.id for u in items])
+    else:
+        from .asr import WhisperTranscriber
+        transcriber = WhisperTranscriber(args.model, args.adapter, args.language)
+    scores, hyps = run_eval(items, transcriber, args.audio_root)
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / f"{args.name}.hyps.jsonl", "w", encoding="utf-8") as f:
+        for u, h in zip(items, hyps):
+            f.write(json.dumps({"id": u.id, "hyp": h}, ensure_ascii=False) + "\n")
+    result = {
+        "name": args.name, "split": args.split, "n_utterances": len(items),
+        "model": args.model, "adapter": args.adapter, "language": args.language,
+        "manifest_sha256": hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest(),
+        "date": dt.date.today().isoformat(),
+        "metrics": aggregate(scores),
+        "ci95": {k: list(v) for k, v in bootstrap_ci(scores, args.n_boot).items()},
+        "by_template": breakdown(scores, "template"),
+        "by_speaker": breakdown(scores, "speaker"),
+        "warnings": warnings,
+    }
+    (out / f"{args.name}.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    for k, v in result["metrics"].items():
+        lo, hi = result["ci95"].get(k, (float("nan"),) * 2)
+        print(f"{k:28s} {v:.3f}   95% CI [{lo:.3f}, {hi:.3f}]")
+
+
+if __name__ == "__main__":
+    main()
