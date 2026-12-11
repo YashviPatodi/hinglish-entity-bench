@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -83,10 +84,14 @@ def main() -> None:
     train_ds = [encode(u) for u in train]
     dev_ds = [encode(u) for u in dev]
 
+    # 10% linear warm-up, as an integer step count: transformers 5 removed `warmup_ratio`,
+    # and transformers 4 only accepts integer `warmup_steps`.
+    steps_per_epoch = math.ceil(len(train_ds) / args.batch_size)
+    warmup_steps = max(1, round(0.1 * steps_per_epoch * args.epochs))
     targs = Seq2SeqTrainingArguments(
         output_dir=args.out, per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size, learning_rate=args.lr,
-        num_train_epochs=args.epochs, warmup_ratio=0.1, eval_strategy="epoch", save_strategy="epoch",
+        num_train_epochs=args.epochs, warmup_steps=warmup_steps, eval_strategy="epoch", save_strategy="epoch",
         save_total_limit=2, load_best_model_at_end=True, metric_for_best_model="eval_loss",
         greater_is_better=False, logging_steps=5, fp16=torch.cuda.is_available(),
         remove_unused_columns=False, label_names=["labels"], report_to="none", seed=args.seed,

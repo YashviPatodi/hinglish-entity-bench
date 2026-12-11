@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .data import load_manifest
+from .data import apply_lexicon, load_lexicon, load_manifest
 from .metrics import aggregate, bootstrap_ci, paired_bootstrap_diff, score_utterance
 from .asr import ReplayTranscriber
 
@@ -24,9 +24,13 @@ def main() -> None:
     ap.add_argument("--run", action="append", required=True, help="name=hyps.jsonl")
     ap.add_argument("--out", default="results/REPORT.md")
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--lexicon", default="data/lexicon.json")
     args = ap.parse_args()
 
     items = [u for u in load_manifest(args.manifest) if u.split == args.split]
+    lexicon, lexicon_sha = load_lexicon(args.lexicon)
+    if lexicon:
+        apply_lexicon(items, lexicon)
     runs = {}
     for spec in args.run:
         name, path = spec.split("=", 1)
@@ -35,7 +39,9 @@ def main() -> None:
 
     names = list(runs)
     lines = [f"# Results on `{args.split}` split (n={len(items)} utterances)", "",
-             "Values with 95% bootstrap CI over utterances. Small n means wide intervals.", "",
+             "Values with 95% bootstrap CI over utterances. Small n means wide intervals. "
+             "WER: lower is better; all other metrics: higher is better.",
+             f"Lexicon: `{args.lexicon}` sha256 {lexicon_sha[:12]}" if lexicon else "Lexicon: manifest aliases only", "",
              "| run | " + " | ".join(KEYS) + " |", "|---|" + "---|" * len(KEYS)]
     for name in names:
         agg, ci = aggregate(runs[name]), bootstrap_ci(runs[name], args.n_boot)
@@ -43,13 +49,15 @@ def main() -> None:
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     if len(names) > 1:
         lines += ["", f"## Paired differences vs `{names[0]}`", "",
-                  "| run | metric | diff | 95% CI | P(diff>0) |", "|---|---|---|---|---|"]
+                  "| run | metric | diff | 95% CI | P(diff>0) | diff>0 means |", "|---|---|---|---|---|---|"]
         for name in names[1:]:
             d = paired_bootstrap_diff(runs[names[0]], runs[name], args.n_boot)
             for k in KEYS:
                 if k in d:
                     x = d[k]
-                    lines.append(f"| {name} | {k} | {x['diff']:+.3f} | [{x['lo']:+.3f}, {x['hi']:+.3f}] | {x['p_positive']:.2f} |")
+                    sense = "worse" if k in LOWER_IS_BETTER else "better"
+                    lines.append(f"| {name} | {k} | {x['diff']:+.3f} | [{x['lo']:+.3f}, {x['hi']:+.3f}] "
+                                 f"| {x['p_positive']:.2f} | {sense} |")
         lines += ["", "Interpretation rule: treat a change as real only if its CI excludes 0."]
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")

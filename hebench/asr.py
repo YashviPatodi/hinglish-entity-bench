@@ -23,6 +23,10 @@ class ReplayTranscriber:
         self.ids = ids
 
     def transcribe(self, audio_paths: list[str]) -> list[str]:
+        missing = [i for i in self.ids if i not in self.table]
+        if missing:
+            raise ValueError(f"{len(missing)} utterance ids have no saved hypothesis, e.g. {missing[:5]}; "
+                             "were these hypotheses produced from a different manifest or split?")
         return [self.table[i] for i in self.ids]
 
 
@@ -50,9 +54,22 @@ class WhisperTranscriber:
             feature_extractor=proc.feature_extractor, device=device,
         )
 
-    def transcribe(self, audio_paths: list[str]) -> list[str]:
+    def generate_kwargs(self) -> dict:
         gen = {"task": "transcribe"}
         if self.language:
             gen["language"] = self.language
-        out = self.pipe(audio_paths, batch_size=self.batch_size, generate_kwargs=gen)
+        return gen
+
+    def prompt_tokens(self, audio_path: str) -> list[str]:
+        """Decoder prompt actually used for one clip (for checking the language flag)."""
+        import librosa
+        audio, _ = librosa.load(audio_path, sr=16000, mono=True)
+        feats = self.pipe.feature_extractor(audio, sampling_rate=16000, return_tensors="pt").input_features
+        model = self.pipe.model
+        seq = model.generate(feats.to(model.device, model.dtype), **self.generate_kwargs(), max_new_tokens=4,
+                             return_dict_in_generate=True).sequences
+        return self.pipe.tokenizer.convert_ids_to_tokens(seq[0][:4].tolist())
+
+    def transcribe(self, audio_paths: list[str]) -> list[str]:
+        out = self.pipe(audio_paths, batch_size=self.batch_size, generate_kwargs=self.generate_kwargs())
         return [o["text"].strip() for o in out]

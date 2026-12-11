@@ -132,3 +132,30 @@ def validate(items: list[Utterance], base_dir: str | Path | None = None,
         if 0 < n < 20:
             warnings.append(f"split {s} has only {n} utterances; confidence intervals will be wide")
     return errors, warnings
+
+
+def apply_lexicon(items: list[Utterance], lexicon: dict) -> list[Utterance]:
+    """Add the lexicon's current brand/product aliases to each entity (matched by canonical name).
+
+    Aliases are copied into the manifest when prompts are generated, so without this an edit to
+    data/lexicon.json would never reach re-scoring. Manifest aliases are kept (union), never removed.
+    """
+    table: dict[tuple[str, str], list[str]] = {}
+    for etype, key in (("brand", "brands"), ("product", "products")):
+        for entry in lexicon.get(key, []):
+            table[(etype, entry["name"].casefold())] = list(entry.get("aliases", []))
+    for u in items:
+        for e in u.entities:
+            extra = table.get((e.type, e.canonical.casefold()))
+            if extra:
+                e.aliases = list(dict.fromkeys([*e.aliases, *extra]))
+    return items
+
+
+def load_lexicon(path: str | Path | None) -> tuple[dict | None, str | None]:
+    """Return (lexicon, sha256) or (None, None) if path is None/missing."""
+    import hashlib
+    if not path or not Path(path).exists():
+        return None, None
+    raw = Path(path).read_bytes()
+    return json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()

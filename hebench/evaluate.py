@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 
 from .asr import ReplayTranscriber
-from .data import load_manifest, validate
+from .data import apply_lexicon, load_lexicon, load_manifest, validate
 from .metrics import aggregate, bootstrap_ci, breakdown, score_utterance
 
 
@@ -37,14 +37,23 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--out", default="results")
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--lexicon", default="data/lexicon.json",
+                    help="current alias lists, merged into the manifest's aliases before scoring")
     args = ap.parse_args()
 
-    items = [u for u in load_manifest(args.manifest) if u.split == args.split]
+    all_items = load_manifest(args.manifest)
+    lexicon, lexicon_sha = load_lexicon(args.lexicon)
+    if lexicon:
+        apply_lexicon(all_items, lexicon)
+    items = [u for u in all_items if u.split == args.split]
     if not items:
         raise SystemExit(f"no utterances in split {args.split!r}; run hebench.split first")
-    errors, warnings = validate(items, args.audio_root, check_audio=args.hyps is None)
+    # leakage checks need the WHOLE manifest; audio existence only matters for the evaluated split
+    errors, warnings = validate(all_items)
+    if args.hyps is None:
+        errors += validate(items, args.audio_root, check_audio=True)[0]
     if errors:
-        raise SystemExit("manifest errors:\n" + "\n".join(errors[:20]))
+        raise SystemExit("manifest errors:\n" + "\n".join(dict.fromkeys(errors).keys()))
 
     if args.hyps:
         transcriber = ReplayTranscriber(args.hyps, [u.id for u in items])
@@ -62,6 +71,7 @@ def main() -> None:
         "name": args.name, "split": args.split, "n_utterances": len(items),
         "model": args.model, "adapter": args.adapter, "language": args.language,
         "manifest_sha256": hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest(),
+        "lexicon": args.lexicon if lexicon else None, "lexicon_sha256": lexicon_sha,
         "date": dt.date.today().isoformat(),
         "metrics": aggregate(scores),
         "ci95": {k: list(v) for k, v in bootstrap_ci(scores, args.n_boot).items()},

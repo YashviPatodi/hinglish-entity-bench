@@ -21,10 +21,23 @@ def edit_distance(a: list[str], b: list[str]) -> int:
     return prev[-1]
 
 
+# Currency words are dropped before WER on BOTH sides: a prompt written "₹500" is spoken
+# "500 rupees" / "paanch sau rupaye", and Whisper may write "Rs 500", "₹500" or "500 rupaye".
+# The price itself is still compared (and scored separately as an entity).
+CURRENCY_WORDS = frozenset(normalize_text(w) for w in (
+    "rs", "rupees", "rupee", "rupaye", "rupaiye", "rupay", "rupiya", "rupaya", "inr",
+    "रुपये", "रुपए", "रुपया", "रुपैया", "रुपयों", "रु"))
+
+
+def _wer_tokens(text: str) -> list[str]:
+    return canonicalize_numbers([t for t in tokenize(text) if t not in CURRENCY_WORDS])
+
+
 def wer_counts(ref: str, hyp: str) -> tuple[int, int]:
-    """Return (edit_errors, reference_length) after normalisation and number canonicalisation."""
-    r = canonicalize_numbers(tokenize(ref))
-    h = canonicalize_numbers(tokenize(hyp))
+    """Return (edit_errors, reference_length) after normalisation, currency-word removal and
+    number canonicalisation."""
+    r = _wer_tokens(ref)
+    h = _wer_tokens(hyp)
     return edit_distance(r, h), len(r)
 
 
