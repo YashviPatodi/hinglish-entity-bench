@@ -1,0 +1,151 @@
+﻿id,speaker,read_this_aloud
+u0000,s1,mujhe ₹1000 se kam ka Lakme jeans dikhao
+u0001,s2,Puma ke 5 watch cart mein add kar do
+u0002,s3,kya Noise ka shoes 3000 rupaye mein mil jayega
+u0003,s4,"t-shirt dikhao, Adidas ka, ₹1000 ke andar"
+u0004,s1,"10 headphones chahiye, Puma wale, budget ₹300 tak"
+u0005,s2,"order cancel karo, Titan ka shoes 5000 ka tha"
+u0006,s3,Realme earbuds ki price ₹200 se kam ho to alert lagao
+u0007,s4,mujhe ₹200 se kam ka Noise shampoo dikhao
+u0008,s1,Adidas ke 5 watch cart mein add kar do
+u0009,s2,kya Titan ka jeans 3000 rupaye mein mil jayega
+u0010,s3,"charger dikhao, Noise ka, ₹3000 ke andar"
+u0011,s4,"4 earbuds chahiye, boAt wale, budget ₹5000 tak"
+u0012,s1,"order cancel karo, Amul ka t-shirt 3000 ka tha"
+u0013,s2,Noise shoes ki price ₹5000 se kam ho to alert lagao
+u0014,s3,mujhe ₹1000 se kam ka Bata watch dikhao
+u0015,s4,Wildcraft ke 5 earbuds cart mein add kar do
+u0016,s1,kya Mamaearth ka headphones 500 rupaye mein mil jayega
+u0017,s2,"earbuds dikhao, Puma ka, ₹700 ke andar"
+u0018,s3,"5 kurta chahiye, Bata wale, budget ₹2000 tak"
+u0019,s4,"order cancel karo, Himalaya ka t-shirt 300 ka tha"
+u0020,s1,Titan jeans ki price ₹800 se kam ho to alert lagao
+u0021,s2,mujhe ₹200 se kam ka Bata shampoo dikhao
+u0022,s3,Fabindia ke 5 earbuds cart mein add kar do
+u0023,s4,kya Amul ka earbuds 2000 rupaye mein mil jayega
+u0024,s1,"t-shirt dikhao, Wildcraft ka, ₹300 ke andar"
+u0025,s2,"5 t-shirt chahiye, Bata wale, budget ₹200 tak"
+u0026,s3,"order cancel karo, Noise ka backpack 700 ka tha"
+u0027,s4,Amul shoes ki price ₹2000 se kam ho to alert lagao
+u0028,s1,mujhe ₹300 se kam ka Apple earbuds dikhao
+u0029,s2,Adidas ke 4 headphones cart mein add kar do
+u0030,s3,kya Realme ka shampoo 1000 rupaye mein mil jayega
+u0031,s4,"jeans dikhao, Puma ka, ₹2000 ke andar"
+u0032,s1,"6 charger chahiye, Fabindia wale, budget ₹500 tak"
+u0033,s2,"order cancel karo, Fabindia ka charger 1000 ka tha"
+u0034,s3,Maggi headphones ki price ₹500 se kam ho to alert lagao
+u0035,s4,mujhe ₹600 se kam ka Apple jeans dikhao
+u0036,s1,Nike ke 4 backpack cart mein add kar do
+u0037,s2,kya OnePlus ka charger 200 rupaye mein mil jayega
+u0038,s3,"watch dikhao, Titan ka, ₹800 ke andar"
+u0039,s4,"10 kurta chahiye, Noise wale, budget ₹500 tak"
+u0040,s1,"order cancel karo, Himalaya ka shoes 2000 ka tha"
+u0041,s2,Maggi shampoo ki price ₹1000 se kam ho to alert lagao
+u0042,s3,mujhe ₹10000 se kam ka boAt backpack dikhao
+u0043,s4,kya Wildcraft ka jeans 300 rupaye mein mil jayega
+u0044,s1,"shoes dikhao, Himalaya ka, ₹300 ke andar"
+u0045,s2,"3 jeans chahiye, Noise wale, budget ₹3000 tak"
+u0046,s3,"order cancel karo, Amul ka earbuds 200 ka tha"
+u0047,s4,Redmi earbuds ki price ₹1000 se kam ho to alert lagao
+u0048,s1,mujhe ₹5000 se kam ka OnePlus kurta dikhao
+u0049,s2,Bata ke 6 t-shirt cart mein add kar do
+u0050,s3,kya Wildcraft ka backpack 2000 rupaye mein mil jayega
+u0051,s4,"jeans dikhao, Puma ka, ₹300 ke andar"
+u0052,s1,"10 backpack chahiye, OnePlus wale, budget ₹500 tak"
+u0053,s2,"order cancel karo, Nike ka headphones 3000 ka tha"
+u0054,s3,Samsung watch ki price ₹200 se kam ho to alert lagao
+u0055,s4,mujhe ₹700 se kam ka Mamaearth t-shirt dikhao
+u0056,s1,Amul ke 4 jeans cart mein add kar do
+u0057,s2,kya Fabindia ka watch 3000 rupaye mein mil jayega
+u0058,s3,"earbuds dikhao, Realme ka, ₹600 ke andar"
+u0059,s4,"10 headphones chahiye, Maggi wale, budget ₹600 tak"
+u0060,s1,"order cancel karo, Bata ka kurta 200 ka tha"
+u0061,s2,OnePlus backpack ki price ₹700 se kam ho to alert lagao
+u0062,s3,mujhe ₹2000 se kam ka Himalaya kurta dikhao
+u0063,s4,Amul ke 3 t-shirt cart mein add kar do
+u0064,s1,kya Realme ka backpack 600 rupaye mein mil jayega
+u0065,s2,"backpack dikhao, Redmi ka, ₹5000 ke andar"
+u0066,s3,"5 backpack chahiye, Nike wale, budget ₹10000 tak"
+u0067,s4,"order cancel karo, Puma ka t-shirt 1000 ka tha"
+u0068,s1,Bata jeans ki price ₹1000 se kam ho to alert lagao
+u0069,s2,mujhe ₹2000 se kam ka Puma shampoo dikhao
+u0070,s3,Puma ke 4 jeans cart mein add kar do
+u0071,s4,kya Nike ka jeans 5000 rupaye mein mil jayega
+u0072,s1,"earbuds dikhao, Samsung ka, ₹5000 ke andar"
+u0073,s2,"10 jeans chahiye, Amul wale, budget ₹3000 tak"
+u0074,s3,"order cancel karo, Samsung ka shoes 200 ka tha"
+u0075,s4,Zudio jeans ki price ₹1000 se kam ho to alert lagao
+u0076,s1,mujhe ₹700 se kam ka Redmi shoes dikhao
+u0077,s2,Mamaearth ke 10 watch cart mein add kar do
+u0078,s3,kya Lakme ka charger 3000 rupaye mein mil jayega
+u0079,s4,"shoes dikhao, Samsung ka, ₹800 ke andar"
+u0080,s1,"10 watch chahiye, Noise wale, budget ₹1000 tak"
+u0081,s2,"order cancel karo, Samsung ka watch 500 ka tha"
+u0082,s3,Zudio shoes ki price ₹2000 se kam ho to alert lagao
+u0083,s4,mujhe ₹500 se kam ka Himalaya shoes dikhao
+u0084,s1,Samsung ke 3 backpack cart mein add kar do
+u0085,s2,kya Fabindia ka shoes 800 rupaye mein mil jayega
+u0086,s3,"watch dikhao, Zudio ka, ₹2000 ke andar"
+u0087,s4,"4 shoes chahiye, Fabindia wale, budget ₹600 tak"
+u0088,s1,"order cancel karo, OnePlus ka shoes 300 ka tha"
+u0089,s2,Wildcraft watch ki price ₹200 se kam ho to alert lagao
+u0090,s3,mujhe ₹5000 se kam ka Wildcraft kurta dikhao
+u0091,s4,Himalaya ke 5 watch cart mein add kar do
+u0092,s1,kya Wildcraft ka watch 3000 rupaye mein mil jayega
+u0093,s2,"headphones dikhao, Zudio ka, ₹3000 ke andar"
+u0094,s3,"4 headphones chahiye, Fabindia wale, budget ₹2000 tak"
+u0095,s4,"order cancel karo, Titan ka t-shirt 1000 ka tha"
+u0096,s1,Lakme t-shirt ki price ₹10000 se kam ho to alert lagao
+u0097,s2,mujhe ₹600 se kam ka Titan t-shirt dikhao
+u0098,s3,boAt ke 5 jeans cart mein add kar do
+u0099,s4,kya Samsung ka charger 500 rupaye mein mil jayega
+u0100,s1,"t-shirt dikhao, Realme ka, ₹1000 ke andar"
+u0101,s2,"6 headphones chahiye, Apple wale, budget ₹500 tak"
+u0102,s3,"order cancel karo, Zudio ka shampoo 800 ka tha"
+u0103,s4,Redmi kurta ki price ₹800 se kam ho to alert lagao
+u0104,s1,mujhe ₹800 se kam ka Amul shoes dikhao
+u0105,s2,Wildcraft ke 6 backpack cart mein add kar do
+u0106,s3,kya Lakme ka watch 5000 rupaye mein mil jayega
+u0107,s4,"t-shirt dikhao, Zudio ka, ₹300 ke andar"
+u0108,s1,"5 t-shirt chahiye, boAt wale, budget ₹700 tak"
+u0109,s2,"order cancel karo, Adidas ka jeans 700 ka tha"
+u0110,s3,Titan charger ki price ₹1000 se kam ho to alert lagao
+u0111,s4,mujhe ₹5000 se kam ka Fabindia watch dikhao
+u0112,s1,Lakme ke 3 t-shirt cart mein add kar do
+u0113,s2,kya Apple ka shampoo 300 rupaye mein mil jayega
+u0114,s3,"t-shirt dikhao, Nike ka, ₹700 ke andar"
+u0115,s4,"5 headphones chahiye, Himalaya wale, budget ₹300 tak"
+u0116,s1,"order cancel karo, boAt ka backpack 200 ka tha"
+u0117,s2,Fabindia shampoo ki price ₹700 se kam ho to alert lagao
+u0118,s3,mujhe ₹3000 se kam ka Samsung shoes dikhao
+u0119,s4,boAt ke 3 jeans cart mein add kar do
+u0120,s1,kya Apple ka headphones 700 rupaye mein mil jayega
+u0121,s2,"headphones dikhao, Zudio ka, ₹700 ke andar"
+u0122,s3,"5 jeans chahiye, Zudio wale, budget ₹700 tak"
+u0123,s4,"order cancel karo, Nike ka charger 200 ka tha"
+u0124,s1,Nike watch ki price ₹3000 se kam ho to alert lagao
+u0125,s2,mujhe ₹600 se kam ka Zudio backpack dikhao
+u0126,s3,boAt ke 6 shampoo cart mein add kar do
+u0127,s4,kya Fabindia ka shampoo 3000 rupaye mein mil jayega
+u0128,s1,"headphones dikhao, Redmi ka, ₹800 ke andar"
+u0129,s2,"3 shampoo chahiye, Samsung wale, budget ₹800 tak"
+u0130,s3,"order cancel karo, Samsung ka shoes 300 ka tha"
+u0131,s4,Titan jeans ki price ₹200 se kam ho to alert lagao
+u0132,s1,mujhe ₹10000 se kam ka Maggi watch dikhao
+u0133,s2,Himalaya ke 3 headphones cart mein add kar do
+u0134,s3,kya Wildcraft ka jeans 500 rupaye mein mil jayega
+u0135,s4,"shoes dikhao, Wildcraft ka, ₹700 ke andar"
+u0136,s1,"4 watch chahiye, Lakme wale, budget ₹800 tak"
+u0137,s2,"order cancel karo, Adidas ka charger 600 ka tha"
+u0138,s3,Apple shoes ki price ₹800 se kam ho to alert lagao
+u0139,s4,mujhe ₹700 se kam ka Puma backpack dikhao
+u0140,s1,Redmi ke 3 headphones cart mein add kar do
+u0141,s2,kya Puma ka charger 300 rupaye mein mil jayega
+u0142,s3,"earbuds dikhao, Maggi ka, ₹200 ke andar"
+u0143,s4,"4 charger chahiye, Nike wale, budget ₹700 tak"
+u0144,s1,"order cancel karo, Puma ka earbuds 3000 ka tha"
+u0145,s2,Himalaya shampoo ki price ₹800 se kam ho to alert lagao
+u0146,s3,mujhe ₹5000 se kam ka Samsung charger dikhao
+u0147,s4,Adidas ke 6 watch cart mein add kar do
+u0148,s1,kya Zudio ka jeans 3000 rupaye mein mil jayega
+u0149,s2,"shoes dikhao, Noise ka, ₹10000 ke andar"

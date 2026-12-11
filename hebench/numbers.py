@@ -55,7 +55,8 @@ _MULT_RAW = {
 }
 MULT = {normalize_text(k): v for k, v in _MULT_RAW.items()}
 WORDS = _RAW_WORDS
-_AMBIGUOUS = {normalize_text(w) for w in ("do", "ek", "दो", "एक")}  # also common non-number words
+# also common non-number words: do = "give", ek = "a", saath = "with" (Roman only; साठ != साथ)
+_AMBIGUOUS = {normalize_text(w) for w in ("do", "ek", "दो", "एक", "saath")}
 _ENGLISH_TENS = {normalize_text(w) for w in ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")}
 _ENGLISH_ONES = {normalize_text(w) for w in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")}
 

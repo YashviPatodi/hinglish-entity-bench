@@ -72,7 +72,8 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     save_manifest(items, out / "manifest.jsonl")
-    with open(out / "prompts.csv", "w", encoding="utf-8", newline="") as f:
+    # utf-8-sig so Excel shows ₹ and Devanagari correctly when speakers open the sheet
+    with open(out / "prompts.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "speaker", "read_this_aloud"])
         for u in items:

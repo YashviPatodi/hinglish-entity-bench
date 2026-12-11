@@ -12,14 +12,14 @@ Voice assistants for Indian users hear sentences like *"mujhe ₹500 se kam ka N
 | Number parser (digits, English, Hindi/Devanagari words, sau/hazaar/lakh) | Implemented, unit-tested (see limits) |
 | Metrics: normalised WER, brand/product/price/qty recall, utterance-level success, bootstrap and paired-bootstrap CIs | Implemented, unit-tested |
 | CLI pipeline with replayed hypotheses (CI runs it end to end) | Implemented, tested |
-| Whisper evaluation, LoRA training, audio preparation | Implemented, **not yet run on real data** (needs a GPU and recordings) |
-| **Results** | **None yet.** `results/` is empty until the run is done. Nothing in this repo claims a number it has not measured. |
+| Whisper evaluation, LoRA training, audio preparation | Smoke-tested end to end with whisper-tiny on **synthetic TTS clips** (`scripts/smoke_pipeline.py`); bugs found that way are fixed and covered by tests. **Not yet run on real recordings.** |
+| **Results** | **Not yet run.** No real recordings exist yet, so there are no results. Smoke-test numbers on synthetic audio are not results and are never reported. |
 
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"            # core + tests
-python -m pytest -q                # 35 tests, no GPU needed
+python -m pytest -q                # unit + e2e tests, no GPU needed (audio/tokenizer tests skip without the [asr] extras)
 
 # 1. generate prompts, record them (docs/DATA_PROTOCOL.md), convert audio
 python -m hebench.gen_prompts --n 150 --speakers s1,s2,s3,s4 --out data
@@ -30,15 +30,22 @@ python -m hebench.split --manifest data/manifest.jsonl --out data/manifest.split
 
 # 3. GPU extras: baselines, LoRA, report
 pip install -e ".[asr]"
-make baseline lora report          # or run notebooks/run_on_colab.ipynb
+make smoke                         # optional: whole pipeline on synthetic TTS clips (proves the code runs; NOT results)
+make baseline dev lora report      # or run notebooks/run_on_colab.ipynb
 ```
+
+Mine missing alias spellings from the **dev** hypotheses (`make dev`), never from test, and report results before and after any lexicon change.
+
+## Results
+
+**Not yet run.** This section will hold the test-split table with 95% bootstrap CIs and paired differences once real recordings exist (see `docs/DATA_PROTOCOL.md`).
 
 ## Design choices
 
 - **Entity-level metrics first.** Entities are matched through alias lists (Roman and Devanagari), so the score does not depend on which script Whisper writes. WER is reported too but is script-sensitive (see limitations).
 - **Leakage-safe.** Each prompt is recorded once, by one speaker. Splits are by speaker or template; validation fails if the same sentence appears in two splits, and training refuses to start in that case.
 - **Uncertainty reported.** Every metric has a bootstrap 95% CI over utterances; `hebench.report` adds paired bootstrap differences between runs on identical utterances.
-- **Reproducible.** Seeds fixed; each result JSON records model, adapter, language, date and the SHA-256 of the manifest.
+- **Reproducible.** Seeds fixed; each result JSON records model, adapter, language, date and the SHA-256 of the manifest and of the lexicon used for scoring.
 
 ## Experiments to run (and what each answers)
 
@@ -55,6 +62,7 @@ make baseline lora report          # or run notebooks/run_on_colab.ipynb
 ```
 hebench/   normalize, numbers, data, split, gen_prompts, prepare_audio, asr, evaluate, report, finetune, metrics
 tests/     unit + end-to-end tests (run in CI)
+scripts/   smoke_pipeline.py (synthetic-TTS smoke test; output in data/smoke, results/smoke, git-ignored)
 data/      lexicon.json (brands, products, templates)
 docs/      DATA_PROTOCOL.md, LIMITATIONS.md
 notebooks/ run_on_colab.ipynb
