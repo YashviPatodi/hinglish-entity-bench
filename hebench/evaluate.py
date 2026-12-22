@@ -19,6 +19,15 @@ from .data import apply_lexicon, load_lexicon, load_manifest, validate
 from .metrics import CLUSTERS, aggregate, bootstrap_ci, breakdown, score_utterance
 
 
+def _git_commit() -> str | None:
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                              cwd=Path(__file__).resolve().parent, timeout=10).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 def run_eval(items, transcriber, audio_root: str = ".") -> tuple[list, list[str]]:
     paths = [str(Path(audio_root) / u.audio) for u in items]
     hyps = transcriber.transcribe(paths)
@@ -37,6 +46,9 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--out", default="results")
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--dtype", default="auto", choices=["auto", "float32", "float16"],
+                    help="model precision; auto = float16 on GPU, float32 on CPU")
     ap.add_argument("--cluster", default="none", choices=CLUSTERS,
                     help="bootstrap unit: utterances (none) or whole speakers / templates (recordings for MUCS)")
     ap.add_argument("--lexicon", default="data/lexicon.json",
@@ -61,7 +73,8 @@ def main() -> None:
         transcriber = ReplayTranscriber(args.hyps, [u.id for u in items])
     else:
         from .asr import WhisperTranscriber
-        transcriber = WhisperTranscriber(args.model, args.adapter, args.language)
+        transcriber = WhisperTranscriber(args.model, args.adapter, args.language,
+                                         batch_size=args.batch_size, dtype=args.dtype)
     scores, hyps = run_eval(items, transcriber, args.audio_root)
 
     out = Path(args.out)
@@ -75,6 +88,10 @@ def main() -> None:
         "manifest_sha256": hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest(),
         "lexicon": args.lexicon if lexicon else None, "lexicon_sha256": lexicon_sha,
         "date": dt.date.today().isoformat(),
+        "code_commit": _git_commit(),
+        "dtype": None if args.hyps else transcriber.dtype,
+        "batch_size": None if args.hyps else args.batch_size,
+        "rescored_from": args.hyps,
         "metrics": aggregate(scores),
         "bootstrap_cluster": args.cluster,
         "ci95": {k: list(v) for k, v in bootstrap_ci(scores, args.n_boot, cluster=args.cluster).items()},

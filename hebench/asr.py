@@ -37,18 +37,23 @@ class WhisperTranscriber:
     """
 
     def __init__(self, model: str = "openai/whisper-small", adapter: str | None = None,
-                 language: str | None = None, device: str | None = None, batch_size: int = 8):
+                 language: str | None = None, device: str | None = None, batch_size: int = 16,
+                 dtype: str = "auto"):
         import torch
         from transformers import WhisperForConditionalGeneration, WhisperProcessor, pipeline
 
         self.language = language
         self.batch_size = batch_size
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        if dtype == "auto":
+            dtype = "float16" if device.startswith("cuda") else "float32"
+        self.dtype = dtype
         proc = WhisperProcessor.from_pretrained(model)
         net = WhisperForConditionalGeneration.from_pretrained(model)
         if adapter:
             from peft import PeftModel
             net = PeftModel.from_pretrained(net, adapter).merge_and_unload()
+        net = net.to(getattr(torch, dtype))  # merge in fp32 first, then cast; the pipeline casts inputs to match
         self.pipe = pipeline(
             "automatic-speech-recognition", model=net, tokenizer=proc.tokenizer,
             feature_extractor=proc.feature_extractor, device=device,
@@ -72,14 +77,20 @@ class WhisperTranscriber:
 
     def transcribe(self, audio_paths: list[str], progress_every: int = 100) -> list[str]:
         """Transcribe in order; prints progress so long runs are not silent."""
+        import os
         n = len(audio_paths)
-        texts: list[str] = []
-        stream = self.pipe((p for p in audio_paths), batch_size=self.batch_size,
+        # longest clips first: similar lengths share a batch (less padding/decoding waste), and an
+        # out-of-memory error shows up at the start rather than an hour in. Output order is restored.
+        order = sorted(range(n), key=lambda i: -os.path.getsize(audio_paths[i]))
+        texts: list[str | None] = [None] * n
+        stream = self.pipe((audio_paths[i] for i in order), batch_size=self.batch_size,
                            generate_kwargs=self.generate_kwargs())
-        for i, o in enumerate(stream, 1):
-            texts.append(o["text"].strip())
-            if progress_every and (i % progress_every == 0 or i == n):
-                print(f"transcribed {i}/{n}", flush=True)
-        if len(texts) != n:
-            raise RuntimeError(f"pipeline returned {len(texts)} transcripts for {n} clips")
+        done = 0
+        for i, o in zip(order, stream):
+            texts[i] = o["text"].strip()
+            done += 1
+            if progress_every and (done % progress_every == 0 or done == n):
+                print(f"transcribed {done}/{n}", flush=True)
+        if done != n or any(t is None for t in texts):
+            raise RuntimeError(f"pipeline returned {done} transcripts for {n} clips")
         return texts
