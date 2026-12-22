@@ -59,8 +59,8 @@ def latin_word_counts(ref: str, hyp: str) -> tuple[int, int]:
     """For a MIXED-script reference (contains Devanagari): how many of its Roman-script words appear
     in the hypothesis (multiset overlap), out of how many. (0, 0) for single-script references.
 
-    English words in code-switched speech are written in Roman letters by Whisper in both hi and en
-    mode, so this compares runs across `--language` settings where WER cannot (WER is script-bound).
+    Meant for comparing runs in the SAME `--language` mode (e.g. base-en vs LoRA-en). Across modes it
+    is script-bound too: Hindi mode often writes English loanwords in Devanagari.
     """
     if not _DEVANAGARI.search(ref):
         return 0, 0
