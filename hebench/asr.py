@@ -78,6 +78,12 @@ class WhisperTranscriber:
     def transcribe(self, audio_paths: list[str], progress_every: int = 100) -> list[str]:
         """Transcribe in order; prints progress so long runs are not silent."""
         import os
+
+        import soundfile as sf
+        too_long = [p for p in audio_paths if sf.info(p).duration > 30.0]
+        if too_long:
+            raise ValueError(f"{len(too_long)} clips are longer than 30 s, which Whisper short-form decoding "
+                             f"cannot batch; drop or split them first, e.g. {too_long[:3]}")
         n = len(audio_paths)
         # longest clips first: similar lengths share a batch (less padding/decoding waste), and an
         # out-of-memory error shows up at the start rather than an hour in. Output order is restored.

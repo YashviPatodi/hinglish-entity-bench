@@ -34,6 +34,7 @@ from typing import Iterable
 from .data import Utterance, save_manifest
 
 SR = 16000
+MAX_SECONDS = 30.0  # Whisper short-form decoding handles at most 30 s per clip
 MUCS_URLS = [
     "https://openslr.trmal.net/resources/104/Hindi-English_test.tar.gz",
     "https://openslr.elda.org/resources/104/Hindi-English_test.tar.gz",
@@ -164,11 +165,13 @@ def build_mucs(out: str | Path, archive: str | Path | None = None, limit: int | 
         return wavs.get(rec)
 
     usable = sorted(u for u in segments if u in texts and texts[u].strip() and rec_path(segments[u][0]))
+    too_long = [u for u in usable if segments[u][2] - segments[u][1] > MAX_SECONDS]
+    usable = [u for u in usable if u not in set(too_long)]
     if not usable:
         recs = sorted({r for r, _, _ in segments.values()})[:5]
         raise SystemExit(f"no segment matched a transcript and a wav file; recording ids look like {recs}, "
                          f"wav files like {sorted(wavs)[:5]}, wav.scp entries: {len(scp)}")
-    dropped = len(segments) - len(usable)
+    dropped = len(segments) - len(usable) - len(too_long)
     chosen = _sample(usable, limit, seed)
 
     by_rec: dict[str, list[str]] = {}
@@ -192,6 +195,7 @@ def build_mucs(out: str | Path, archive: str | Path | None = None, limit: int | 
     info = {"dataset": "MUCS 2021 sub-task 2, Hindi-English test (OpenSLR-104)",
             "url": "https://openslr.org/104/", "downloaded_from": source_url, "licence": "CC BY-SA 4.0",
             "n_utterances": len(items), "n_available": len(usable), "dropped_unusable": dropped,
+            "dropped_over_30s": len(too_long),
             "hours": round(hours, 3), "limit": limit, "seed": seed,
             "speaker_field": "utterance-id prefix", "template_field": "recording id",
             "note": "mixed-script references (Devanagari Hindi + Roman English); WER is script-sensitive"}
@@ -241,6 +245,7 @@ def rows_to_manifest(rows: Iterable[dict], out: str | Path, prefix: str, limit: 
     cols: dict[str, str | None] = {}
     hours = 0.0
     skipped = 0
+    too_long = 0
     for i, row in enumerate(rows):
         if limit and len(items) >= limit:
             break
@@ -256,12 +261,16 @@ def rows_to_manifest(rows: Iterable[dict], out: str | Path, prefix: str, limit: 
             continue
         uid = f"{prefix}{i:06d}"
         audio, sr = _decode(row[cols["audio"]])
+        if len(audio) / sr > MAX_SECONDS:
+            too_long += 1
+            continue
         hours += _write_wav(out / "audio" / f"{uid}.wav", audio, sr) / 3600
         speaker = str(row.get(cols["speaker"]) or "") if cols["speaker"] else ""
         group = str(row.get(cols["group"]) or "") if cols["group"] else ""
         items.append(Utterance(uid, f"audio/{uid}.wav", text, speaker, group, "test", []))
     save_manifest(items, out / "manifest.jsonl")
-    return {"n_utterances": len(items), "skipped_empty_text": skipped, "hours": round(hours, 3),
+    return {"n_utterances": len(items), "skipped_empty_text": skipped, "skipped_over_30s": too_long,
+            "hours": round(hours, 3),
             "columns": cols}
 
 
