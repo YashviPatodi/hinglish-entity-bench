@@ -9,12 +9,12 @@ import argparse
 from pathlib import Path
 
 from .data import apply_lexicon, load_lexicon, load_manifest
-from .metrics import aggregate, bootstrap_ci, paired_bootstrap_diff, score_utterance
+from .metrics import CLUSTERS, aggregate, bootstrap_ci, paired_bootstrap_diff, score_utterance
 from .asr import ReplayTranscriber
 
 KEYS = ["wer", "entity_recall", "brand_recall", "product_recall", "price_recall", "qty_recall",
-        "utterance_all_entities_ok"]
-LOWER_IS_BETTER = {"wer"}
+        "utterance_all_entities_ok", "latin_word_recall", "runaway_rate"]
+LOWER_IS_BETTER = {"wer", "runaway_rate"}
 
 
 def main() -> None:
@@ -25,6 +25,8 @@ def main() -> None:
     ap.add_argument("--out", default="results/REPORT.md")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--lexicon", default="data/lexicon.json")
+    ap.add_argument("--cluster", default="none", choices=CLUSTERS,
+                    help="bootstrap unit: utterances (none) or whole speakers / templates")
     args = ap.parse_args()
 
     items = [u for u in load_manifest(args.manifest) if u.split == args.split]
@@ -38,21 +40,27 @@ def main() -> None:
         runs[name] = [score_utterance(u, h) for u, h in zip(items, hyps)]
 
     names = list(runs)
+    cis = {name: bootstrap_ci(runs[name], args.n_boot, cluster=args.cluster) for name in names}
+    # drop columns that are n/a for every run (e.g. entity metrics on an external WER-only set)
+    keys = [k for k in KEYS if any(k in cis[n] for n in names)]
+    n_clusters = len({getattr(s, args.cluster) for s in runs[names[0]]}) if args.cluster != "none" else len(items)
+    unit = "utterances" if args.cluster == "none" else f"{args.cluster}s ({n_clusters} clusters)"
     lines = [f"# Results on `{args.split}` split (n={len(items)} utterances)", "",
-             "Values with 95% bootstrap CI over utterances. Small n means wide intervals. "
-             "WER: lower is better; all other metrics: higher is better.",
+             f"Bootstrap resamples {unit}.",
+             "Values with 95% bootstrap CI. Small n means wide intervals. "
+             "WER and runaway_rate (hypothesis > 2x reference length, usually repetition loops): lower is better; all other metrics: higher is better. latin_word_recall: share of the Roman-script (English) words of a mixed-script reference found in the hypothesis.",
              f"Lexicon: `{args.lexicon}` sha256 {lexicon_sha[:12]}" if lexicon else "Lexicon: manifest aliases only", "",
-             "| run | " + " | ".join(KEYS) + " |", "|---|" + "---|" * len(KEYS)]
+             "| run | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
     for name in names:
-        agg, ci = aggregate(runs[name]), bootstrap_ci(runs[name], args.n_boot)
-        cells = [f"{agg[k]:.3f} [{ci[k][0]:.3f}, {ci[k][1]:.3f}]" if k in ci else "n/a" for k in KEYS]
+        agg, ci = aggregate(runs[name]), cis[name]
+        cells = [f"{agg[k]:.3f} [{ci[k][0]:.3f}, {ci[k][1]:.3f}]" if k in ci else "n/a" for k in keys]
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     if len(names) > 1:
         lines += ["", f"## Paired differences vs `{names[0]}`", "",
                   "| run | metric | diff | 95% CI | P(diff>0) | diff>0 means |", "|---|---|---|---|---|---|"]
         for name in names[1:]:
-            d = paired_bootstrap_diff(runs[names[0]], runs[name], args.n_boot)
-            for k in KEYS:
+            d = paired_bootstrap_diff(runs[names[0]], runs[name], args.n_boot, cluster=args.cluster)
+            for k in keys:
                 if k in d:
                     x = d[k]
                     sense = "worse" if k in LOWER_IS_BETTER else "better"

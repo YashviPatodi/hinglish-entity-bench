@@ -70,6 +70,16 @@ class WhisperTranscriber:
                              return_dict_in_generate=True).sequences
         return self.pipe.tokenizer.convert_ids_to_tokens(seq[0][:4].tolist())
 
-    def transcribe(self, audio_paths: list[str]) -> list[str]:
-        out = self.pipe(audio_paths, batch_size=self.batch_size, generate_kwargs=self.generate_kwargs())
-        return [o["text"].strip() for o in out]
+    def transcribe(self, audio_paths: list[str], progress_every: int = 100) -> list[str]:
+        """Transcribe in order; prints progress so long runs are not silent."""
+        n = len(audio_paths)
+        texts: list[str] = []
+        stream = self.pipe((p for p in audio_paths), batch_size=self.batch_size,
+                           generate_kwargs=self.generate_kwargs())
+        for i, o in enumerate(stream, 1):
+            texts.append(o["text"].strip())
+            if progress_every and (i % progress_every == 0 or i == n):
+                print(f"transcribed {i}/{n}", flush=True)
+        if len(texts) != n:
+            raise RuntimeError(f"pipeline returned {len(texts)} transcripts for {n} clips")
+        return texts

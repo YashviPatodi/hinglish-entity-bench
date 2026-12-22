@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import random
+import re
+from collections import Counter
 from dataclasses import dataclass
 
 from .data import Entity, Utterance
@@ -49,6 +51,26 @@ def entity_hit(entity: Entity, hyp_text: str, hyp_numbers: list[int]) -> bool:
     return any(f" {normalize_text(n)} " in padded for n in names if normalize_text(n))
 
 
+_DEVANAGARI = re.compile("[\u0900-\u097f]")
+_LATIN_WORD = re.compile("^[a-z]+$")
+
+
+def latin_word_counts(ref: str, hyp: str) -> tuple[int, int]:
+    """For a MIXED-script reference (contains Devanagari): how many of its Roman-script words appear
+    in the hypothesis (multiset overlap), out of how many. (0, 0) for single-script references.
+
+    English words in code-switched speech are written in Roman letters by Whisper in both hi and en
+    mode, so this compares runs across `--language` settings where WER cannot (WER is script-bound).
+    """
+    if not _DEVANAGARI.search(ref):
+        return 0, 0
+    ref_latin = Counter(t for t in tokenize(ref) if _LATIN_WORD.match(t))
+    if not ref_latin:
+        return 0, 0
+    hyp_tokens = Counter(tokenize(hyp))
+    return sum(min(c, hyp_tokens[t]) for t, c in ref_latin.items()), sum(ref_latin.values())
+
+
 @dataclass
 class UttScore:
     id: str
@@ -59,10 +81,14 @@ class UttScore:
     all_ok: bool
     template: str
     speaker: str
+    hyp_len: int = 0
+    latin_hits: int = 0
+    latin_total: int = 0
 
 
 def score_utterance(u: Utterance, hyp: str) -> UttScore:
     errors, ref_len = wer_counts(u.text, hyp)
+    latin_hits, latin_total = latin_word_counts(u.text, hyp)
     hyp_text = normalize_text(hyp)
     nums = extract_numbers(hyp_text.split())
     hits = {t: 0 for t in ENTITY_TYPES}
@@ -74,7 +100,8 @@ def score_utterance(u: Utterance, hyp: str) -> UttScore:
             hits[e.type] += 1
         else:
             ok = False
-    return UttScore(u.id, errors, ref_len, hits, totals, ok, u.template, u.speaker)
+    return UttScore(u.id, errors, ref_len, hits, totals, ok, u.template, u.speaker,
+                    len(_wer_tokens(hyp)), latin_hits, latin_total)
 
 
 def aggregate(scores: list[UttScore]) -> dict[str, float]:
@@ -93,16 +120,40 @@ def aggregate(scores: list[UttScore]) -> dict[str, float]:
     labelled = [s for s in scores if sum(s.totals.values())]
     out["utterance_all_entities_ok"] = (sum(s.all_ok for s in labelled) / len(labelled)
                                         if labelled else float("nan"))
+    lt = sum(s.latin_total for s in scores)
+    out["latin_word_recall"] = sum(s.latin_hits for s in scores) / lt if lt else float("nan")
+    # hypotheses more than twice as long as the reference: usually Whisper repetition loops
+    out["runaway_rate"] = (sum(s.hyp_len > 2 * s.ref_len for s in scores if s.ref_len) /
+                           max(1, sum(1 for s in scores if s.ref_len))) if scores else float("nan")
     return out
 
 
-def bootstrap_ci(scores: list[UttScore], n_boot: int = 1000, seed: int = 0,
-                 alpha: float = 0.05) -> dict[str, tuple[float, float]]:
-    rng = random.Random(seed)
+CLUSTERS = ("none", "speaker", "template")
+
+
+def _resampler(scores: list[UttScore], cluster: str | None):
+    """Return a function rng -> list of indices: utterance-level, or whole clusters (speaker/template)
+    resampled with replacement, which respects that utterances from one speaker/recording correlate."""
     n = len(scores)
+    if not cluster or cluster == "none":
+        return lambda rng: [rng.randrange(n) for _ in range(n)]
+    if cluster not in CLUSTERS:
+        raise ValueError(f"cluster must be one of {CLUSTERS}")
+    groups: dict[str, list[int]] = {}
+    for i, s in enumerate(scores):
+        groups.setdefault(getattr(s, cluster) or f"(none){i}", []).append(i)
+    members = list(groups.values())
+    g = len(members)
+    return lambda rng: [i for _ in range(g) for i in members[rng.randrange(g)]]
+
+
+def bootstrap_ci(scores: list[UttScore], n_boot: int = 1000, seed: int = 0,
+                 alpha: float = 0.05, cluster: str | None = None) -> dict[str, tuple[float, float]]:
+    rng = random.Random(seed)
+    draw = _resampler(scores, cluster)
     draws: dict[str, list[float]] = {}
     for _ in range(n_boot):
-        sample = [scores[rng.randrange(n)] for _ in range(n)]
+        sample = [scores[i] for i in draw(rng)]
         for k, v in aggregate(sample).items():
             if v == v:  # skip NaN
                 draws.setdefault(k, []).append(v)
@@ -116,17 +167,17 @@ def bootstrap_ci(scores: list[UttScore], n_boot: int = 1000, seed: int = 0,
 
 
 def paired_bootstrap_diff(a: list[UttScore], b: list[UttScore], n_boot: int = 1000,
-                          seed: int = 0) -> dict[str, dict[str, float]]:
+                          seed: int = 0, cluster: str | None = None) -> dict[str, dict[str, float]]:
     """Difference (b - a) per metric on the same utterances, with a 95% CI and P(diff > 0)."""
     ids_a = [s.id for s in a]
     if ids_a != [s.id for s in b]:
         raise ValueError("paired comparison needs the same utterances in the same order")
     rng = random.Random(seed)
-    n = len(a)
+    draw = _resampler(a, cluster)
     base = {k: aggregate(b)[k] - aggregate(a)[k] for k in aggregate(a)}
     draws: dict[str, list[float]] = {}
     for _ in range(n_boot):
-        idx = [rng.randrange(n) for _ in range(n)]
+        idx = draw(rng)
         ag, bg = aggregate([a[i] for i in idx]), aggregate([b[i] for i in idx])
         for k in ag:
             d = bg[k] - ag[k]

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .asr import ReplayTranscriber
 from .data import apply_lexicon, load_lexicon, load_manifest, validate
-from .metrics import aggregate, bootstrap_ci, breakdown, score_utterance
+from .metrics import CLUSTERS, aggregate, bootstrap_ci, breakdown, score_utterance
 
 
 def run_eval(items, transcriber, audio_root: str = ".") -> tuple[list, list[str]]:
@@ -37,6 +37,8 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--out", default="results")
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--cluster", default="none", choices=CLUSTERS,
+                    help="bootstrap unit: utterances (none) or whole speakers / templates (recordings for MUCS)")
     ap.add_argument("--lexicon", default="data/lexicon.json",
                     help="current alias lists, merged into the manifest's aliases before scoring")
     args = ap.parse_args()
@@ -74,7 +76,8 @@ def main() -> None:
         "lexicon": args.lexicon if lexicon else None, "lexicon_sha256": lexicon_sha,
         "date": dt.date.today().isoformat(),
         "metrics": aggregate(scores),
-        "ci95": {k: list(v) for k, v in bootstrap_ci(scores, args.n_boot).items()},
+        "bootstrap_cluster": args.cluster,
+        "ci95": {k: list(v) for k, v in bootstrap_ci(scores, args.n_boot, cluster=args.cluster).items()},
         "by_template": breakdown(scores, "template"),
         "by_speaker": breakdown(scores, "speaker"),
         "warnings": warnings,
