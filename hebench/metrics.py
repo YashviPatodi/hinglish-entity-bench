@@ -89,7 +89,10 @@ def aggregate(scores: list[UttScore]) -> dict[str, float]:
         all_h += h
         all_t += n
     out["entity_recall"] = all_h / all_t if all_t else float("nan")
-    out["utterance_all_entities_ok"] = sum(s.all_ok for s in scores) / len(scores) if scores else float("nan")
+    # only utterances that have entities: an utterance with nothing to get right is not a success
+    labelled = [s for s in scores if sum(s.totals.values())]
+    out["utterance_all_entities_ok"] = (sum(s.all_ok for s in labelled) / len(labelled)
+                                        if labelled else float("nan"))
     return out
 
 

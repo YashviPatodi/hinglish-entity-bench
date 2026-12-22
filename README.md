@@ -13,6 +13,7 @@ Voice assistants for Indian users hear sentences like *"mujhe ₹500 se kam ka N
 | Metrics: normalised WER, brand/product/price/qty recall, utterance-level success, bootstrap and paired-bootstrap CIs | Implemented, unit-tested |
 | CLI pipeline with replayed hypotheses (CI runs it end to end) | Implemented, tested |
 | Whisper evaluation, LoRA training, audio preparation | Smoke-tested end to end with whisper-tiny on **synthetic TTS clips** (`scripts/smoke_pipeline.py`); bugs found that way are fixed and covered by tests. **Not yet run on real recordings.** |
+| External benchmarks: MUCS 2021 Hindi-English test (OpenSLR-104) and AI4Bharat Lahaja, built on Colab by `hebench.external` | Implemented, tested offline on synthetic archives; **not yet run** |
 | **Results** | **Not yet run.** No real recordings exist yet, so there are no results. Smoke-test numbers on synthetic audio are not results and are never reported. |
 
 ## Quick start
@@ -56,6 +57,9 @@ Mine missing alias spellings from the **dev** hypotheses (`make dev`), never fro
 | whisper-small + LoRA | Does a small fine-tune reduce entity errors on unseen speakers? |
 | split `--by template` | Does it generalise to sentence structures it has not seen? |
 | optional: a Hinglish-tuned Whisper from Hugging Face | How far is a larger public model from this? |
+| external: MUCS-104 test, `--language hi` / `en` | How does Whisper do on real code-switched Hinglish from many speakers (WER only)? |
+| external: Lahaja, `--language hi` | How much does WER vary across Hindi accents (breakdown by native state)? |
+| external: MUCS-104 test, base vs LoRA | Does the shopping fine-tune make general Hinglish worse? |
 
 ## Layout
 
@@ -67,6 +71,17 @@ data/      lexicon.json (brands, products, templates)
 docs/      DATA_PROTOCOL.md, LIMITATIONS.md
 notebooks/ run_on_colab.ipynb
 ```
+
+## External data
+
+`python -m hebench.external {mucs104,lahaja} --out data/external/<name> --limit 1000` (run on Colab; section 0 of the notebook) builds a test-only manifest from public data:
+
+| Dataset | What | Licence | Access |
+|---|---|---|---|
+| [MUCS 2021 sub-task 2, Hindi-English test (OpenSLR-104)](https://openslr.org/104/) | ~5 h of code-switched speech from technical tutorials; mixed-script references | CC BY-SA 4.0 | open download (~443 MB, cut into utterances on Colab) |
+| [AI4Bharat Lahaja](https://huggingface.co/datasets/ai4bharat/Lahaja) | 12.5 h of Hindi from 132 speakers in 83 districts | CC BY 4.0 (per its card; the HF tag differs, check) | gated: accept terms + HF login; streamed |
+
+They have no brand/price labels, so only WER is reported for them, and none of their audio is committed. Each build writes `source.json` with the URL, licence, sample size and seed.
 
 See `docs/LIMITATIONS.md` before quoting any result.
 

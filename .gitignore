@@ -11,3 +11,4 @@ data/manifest.split.jsonl
 .venv/
 data/smoke/
 results/smoke/
+data/external/

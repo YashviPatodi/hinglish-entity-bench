@@ -14,6 +14,7 @@ dependencies = []
 [project.optional-dependencies]
 asr = ["torch", "transformers>=4.41", "peft>=0.10", "accelerate", "librosa", "soundfile"]
 dev = ["pytest"]
+external = ["datasets>=2.19", "soundfile", "librosa", "numpy"]
 
 [tool.setuptools]
 packages = ["hebench"]
