@@ -2,9 +2,9 @@
 
 Needs transformers + the whisper-tiny tokenizer files (downloaded once); skipped otherwise (e.g. in CI).
 """
-import numpy as np
 import pytest
 
+np = pytest.importorskip("numpy")
 transformers = pytest.importorskip("transformers")
 torch = pytest.importorskip("torch")
 
