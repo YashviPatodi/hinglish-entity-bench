@@ -75,28 +75,63 @@ class WhisperTranscriber:
                              return_dict_in_generate=True).sequences
         return self.pipe.tokenizer.convert_ids_to_tokens(seq[0][:4].tolist())
 
-    def transcribe(self, audio_paths: list[str], progress_every: int = 100) -> list[str]:
-        """Transcribe in order; prints progress so long runs are not silent."""
+    def transcribe(self, audio_paths: list[str], progress_every: int = 100, ids: list[str] | None = None,
+                   checkpoint: str | Path | None = None) -> list[str]:
+        """Transcribe in order; prints progress so long runs are not silent.
+
+        checkpoint: JSONL file ({"id","hyp"} per line). Every transcript is appended and flushed to it
+        the moment it is produced, and ids already in it are skipped, so an interrupted run (lost
+        Colab runtime, crash) resumes where it stopped instead of starting over. Needs `ids`.
+        """
         import os
 
         import soundfile as sf
-        too_long = [p for p in audio_paths if sf.info(p).duration > 30.0]
+        n = len(audio_paths)
+        if checkpoint is not None and (ids is None or len(ids) != n):
+            raise ValueError("checkpointing needs one id per audio path")
+        done_map: dict[str, str] = {}
+        if checkpoint is not None and Path(checkpoint).exists():
+            with open(checkpoint, encoding="utf-8") as f:
+                for line in f:
+                    try:
+                        d = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue  # a line cut off by the interruption; that clip is redone
+                    done_map[d["id"]] = d["hyp"]
+        texts: list[str | None] = [done_map.get(i) if ids else None for i in (ids or [None] * n)]
+        todo = [i for i in range(n) if texts[i] is None]
+        if done_map:
+            print(f"resuming: {n - len(todo)}/{n} already transcribed in {checkpoint}", flush=True)
+        too_long = [audio_paths[i] for i in todo if sf.info(audio_paths[i]).duration > 30.0]
         if too_long:
             raise ValueError(f"{len(too_long)} clips are longer than 30 s, which Whisper short-form decoding "
                              f"cannot batch; drop or split them first, e.g. {too_long[:3]}")
-        n = len(audio_paths)
         # longest clips first: similar lengths share a batch (less padding/decoding waste), and an
         # out-of-memory error shows up at the start rather than an hour in. Output order is restored.
-        order = sorted(range(n), key=lambda i: -os.path.getsize(audio_paths[i]))
-        texts: list[str | None] = [None] * n
-        stream = self.pipe((audio_paths[i] for i in order), batch_size=self.batch_size,
-                           generate_kwargs=self.generate_kwargs())
-        done = 0
-        for i, o in zip(order, stream):
-            texts[i] = o["text"].strip()
-            done += 1
-            if progress_every and (done % progress_every == 0 or done == n):
-                print(f"transcribed {done}/{n}", flush=True)
-        if done != n or any(t is None for t in texts):
-            raise RuntimeError(f"pipeline returned {done} transcripts for {n} clips")
+        order = sorted(todo, key=lambda i: -os.path.getsize(audio_paths[i]))
+        sink = None
+        if checkpoint is not None:
+            ck = Path(checkpoint)
+            cut_off = ck.exists() and ck.stat().st_size > 0 and not ck.read_bytes().endswith(b"\n")
+            sink = open(ck, "a", encoding="utf-8")
+            if cut_off:
+                sink.write("\n")  # keep the next transcript off the cut-off line
+        try:
+            stream = self.pipe((audio_paths[i] for i in order), batch_size=self.batch_size,
+                               generate_kwargs=self.generate_kwargs()) if order else []
+            done = n - len(todo)
+            for i, o in zip(order, stream):
+                texts[i] = o["text"].strip()
+                if sink is not None:
+                    sink.write(json.dumps({"id": ids[i], "hyp": texts[i]}, ensure_ascii=False) + "\n")
+                    sink.flush()
+                    os.fsync(sink.fileno())
+                done += 1
+                if progress_every and (done % progress_every == 0 or done == n):
+                    print(f"transcribed {done}/{n}", flush=True)
+        finally:
+            if sink is not None:
+                sink.close()
+        if any(t is None for t in texts):
+            raise RuntimeError(f"pipeline returned {sum(t is not None for t in texts)} transcripts for {n} clips")
         return texts

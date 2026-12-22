@@ -49,3 +49,32 @@ def test_cluster_bootstrap_is_wider_when_clusters_correlate():
     utt = bootstrap_ci(scores, n_boot=300)["wer"]
     spk = bootstrap_ci(scores, n_boot=300, cluster="speaker")["wer"]
     assert (spk[1] - spk[0]) > 2 * (utt[1] - utt[0])
+
+
+def test_devanagari_numbers_lahaja_style():
+    from hebench.normalize import tokenize
+    from hebench.numbers import extract_numbers
+
+    def n(s):
+        return extract_numbers(tokenize(s))
+
+    assert n("मैं नौ सौ रुपये की ए बी टी ख़रीदना चाहता हूँ") == [900]
+    assert n("किम ने उन्नीस सौ तिरानवे में") == [1993]
+    assert n("शैक्षणिक वर्ष दो हज़ार उन्नीस दो हज़ार बीस में") == [2019, 2020]
+    assert n("सोलह मई उन्नीस सौ पचास") == [16, 1950]
+    assert n("पच्चीस किलो चावल") == [25]
+    assert n("दो लाख पचहत्तर हज़ार") == [275000]
+    assert n("तीन करोड़") == [30000000]
+    # phone numbers read digit by digit in Devanagari English
+    assert n("नम्बर सेवन नाइन एट सिक्स वन फ़ाइव एट ज़ीरो") == [7, 9, 8, 6, 1, 5, 8, 0]
+    # ambiguous words are not numbers on their own
+    assert n("वन विभाग से बात करो") == []
+    assert n("मेरी गली में एक दुकान है") == []
+
+
+def test_ambiguous_number_before_unit_or_currency():
+    from hebench.normalize import tokenize
+    from hebench.numbers import extract_numbers
+    assert extract_numbers(tokenize("दो किलो आटा")) == [2]
+    assert extract_numbers(tokenize("ek packet maggi do")) == [1]
+    assert extract_numbers(tokenize("mujhe do")) == []

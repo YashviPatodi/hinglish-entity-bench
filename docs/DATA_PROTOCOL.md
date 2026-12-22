@@ -1,3 +1,12 @@
+> **Status (2026-12-23): this protocol is not being used.** The project no longer records its own
+> clips. The entity test set is **Lahaja-shopping**: the shopping and payment commands of the public
+> AI4Bharat Lahaja test set (132 speakers, 19 native languages, 83 districts, CC BY 4.0 per its card),
+> selected and labelled by fixed rules over the reference text in `hebench/lahaja_shopping.py`
+> (rules hash recorded in `source.json`). Differences from this protocol: read voice-assistant
+> commands (not our templates), Devanagari references with English brand names written in Devanagari,
+> automatic (not hand-written) entity labels, and no train split, so no LoRA results.
+> The protocol below and `data/manifest.jsonl` are kept for anyone who wants to record their own set.
+
 # Recording protocol
 
 1. Run `python -m hebench.gen_prompts --n 150 --speakers s1,s2,s3,s4` and give each speaker their rows from `data/prompts.csv`.

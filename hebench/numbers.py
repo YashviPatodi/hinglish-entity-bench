@@ -1,10 +1,10 @@
 """Extract numeric values from Hinglish / English / digit token sequences.
 
-Scope (deliberately narrow and documented): digits, English number words,
-common Roman and Devanagari Hindi number words for 0-20 and round tens,
-and the multipliers sau / hazaar / lakh. Irregular Hindi numbers such as
-"ikkis" (21) are NOT covered, so the benchmark generator only uses round
-prices and small quantities. See docs/LIMITATIONS.md.
+Scope (documented): digits; English number words in Roman script and as spoken in Devanagari
+("सेवन नाइन" = 7 9, as in Lahaja's phone numbers); Hindi number words 0-99 in Devanagari
+(including irregular ones such as तिरानवे = 93); Roman Hindi for 0-20 and round tens; and the
+multipliers sau / hazaar / lakh / crore. Roman spellings of irregular Hindi numbers ("ikkis") and
+fractions (डेढ़, ढाई) are NOT covered. See docs/LIMITATIONS.md.
 """
 from __future__ import annotations
 
@@ -48,15 +48,55 @@ _add(70, "sattar", "seventy", "सत्तर")
 _add(80, "assi", "eighty", "अस्सी")
 _add(90, "nabbe", "ninety", "नब्बे")
 
+# Devanagari Hindi 21-99 (irregular forms; common spelling variants included)
+_DEV_21_99 = {
+    21: "इक्कीस", 22: "बाईस", 23: "तेईस", 24: "चौबीस", 25: "पच्चीस", 26: "छब्बीस", 27: "सत्ताईस",
+    28: "अट्ठाईस अठाईस", 29: "उनतीस", 31: "इकतीस इकत्तीस", 32: "बत्तीस", 33: "तैंतीस", 34: "चौंतीस",
+    35: "पैंतीस", 36: "छत्तीस", 37: "सैंतीस", 38: "अड़तीस", 39: "उनतालीस", 41: "इकतालीस",
+    42: "बयालीस", 43: "तैंतालीस", 44: "चवालीस चौवालीस", 45: "पैंतालीस", 46: "छियालीस", 47: "सैंतालीस",
+    48: "अड़तालीस", 49: "उनचास", 51: "इक्यावन", 52: "बावन", 53: "तिरपन", 54: "चौवन", 55: "पचपन",
+    56: "छप्पन", 57: "सत्तावन", 58: "अट्ठावन", 59: "उनसठ", 61: "इकसठ", 62: "बासठ", 63: "तिरसठ",
+    64: "चौंसठ", 65: "पैंसठ", 66: "छियासठ", 67: "सड़सठ सरसठ", 68: "अड़सठ", 69: "उनहत्तर",
+    71: "इकहत्तर", 72: "बहत्तर", 73: "तिहत्तर", 74: "चौहत्तर", 75: "पचहत्तर", 76: "छिहत्तर",
+    77: "सतहत्तर", 78: "अठहत्तर", 79: "उन्यासी उनासी", 81: "इक्यासी", 82: "बयासी", 83: "तिरासी",
+    84: "चौरासी", 85: "पचासी", 86: "छियासी", 87: "सत्तासी", 88: "अट्ठासी", 89: "नवासी नवासी",
+    91: "इक्यानवे", 92: "बानवे", 93: "तिरानवे तिरानबे", 94: "चौरानवे", 95: "पचानवे पंचानवे",
+    96: "छियानवे", 97: "सत्तानवे", 98: "अट्ठानवे", 99: "निन्यानवे",
+}
+for _v, _ws in _DEV_21_99.items():
+    _add(_v, *_ws.split())
+
+# English number words as spoken and written in Devanagari (phone numbers, "टू बीएचके")
+_add(0, "ज़ीरो", "जीरो")
+_add(1, "वन")
+_add(2, "टू")
+_add(3, "थ्री")
+_add(4, "फ़ोर", "फोर")
+_add(5, "फ़ाइव", "फाइव")
+_add(6, "सिक्स")
+_add(7, "सेवन")
+_add(8, "एट")
+_add(9, "नाइन")
+_add(10, "टेन")
+
 _MULT_RAW = {
     "sau": 100, "सौ": 100, "hundred": 100,
     "hazaar": 1000, "hazar": 1000, "hajar": 1000, "हजार": 1000, "thousand": 1000,
     "lakh": 100000, "lac": 100000, "लाख": 100000,
+    "crore": 10_000_000, "करोड़": 10_000_000, "करोड": 10_000_000,
+    "हंड्रेड": 100, "थाउज़ेंड": 1000, "थाउजेंड": 1000,
 }
 MULT = {normalize_text(k): v for k, v in _MULT_RAW.items()}
 WORDS = _RAW_WORDS
 # also common non-number words: do = "give", ek = "a", saath = "with" (Roman only; साठ != साथ)
-_AMBIGUOUS = {normalize_text(w) for w in ("do", "ek", "दो", "एक", "saath")}
+# वन = "forest", टू/एट are rare otherwise but short: count them only inside a number
+_AMBIGUOUS = {normalize_text(w) for w in ("do", "ek", "दो", "एक", "saath", "वन", "टू", "एट")}
+# an ambiguous word right before a unit or currency word is a number ("do kilo", "दो किलो", "ek packet")
+NUMBER_CONTEXT = {normalize_text(w) for w in (
+    "rupees rupee rupaye rupaiye rs inr रुपये रुपए रुपया रुपयों रूपये रु "
+    "kilo kg kilogram gram grams litre liter litres packet packets dozen bottle bottles piece pieces "
+    "किलो किलोग्राम ग्राम लीटर पैकेट दर्जन बोतल पीस डिब्बा डिब्बे"
+).split()}
 _ENGLISH_TENS = {normalize_text(w) for w in ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")}
 _ENGLISH_ONES = {normalize_text(w) for w in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")}
 
@@ -95,7 +135,7 @@ def _scan(tokens: list[str]) -> list[tuple[int, int, int]]:
         elif _is_digits(tok):
             kind, val = "unit", int(tok)
         elif tok in WORDS:
-            if tok in _AMBIGUOUS and not active and nxt not in MULT:
+            if tok in _AMBIGUOUS and not active and nxt not in MULT and nxt not in NUMBER_CONTEXT:
                 flush(i)
                 continue
             kind, val = "unit", WORDS[tok]

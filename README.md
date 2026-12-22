@@ -13,8 +13,8 @@ Voice assistants for Indian users hear sentences like *"mujhe ₹500 se kam ka N
 | Metrics: normalised WER, brand/product/price/qty recall, utterance-level success, bootstrap and paired-bootstrap CIs | Implemented, unit-tested |
 | CLI pipeline with replayed hypotheses (CI runs it end to end) | Implemented, tested |
 | Whisper evaluation, LoRA training, audio preparation | Smoke-tested end to end with whisper-tiny on **synthetic TTS clips** (`scripts/smoke_pipeline.py`); bugs found that way are fixed and covered by tests. **Not yet run on real recordings.** |
-| External benchmarks: MUCS 2021 Hindi-English test (OpenSLR-104) and AI4Bharat Lahaja, built on Colab by `hebench.external` | Implemented, tested offline on synthetic archives; **not yet run** |
-| **Results** | **Not yet run.** No real recordings exist yet, so there are no results. Smoke-test numbers on synthetic audio are not results and are never reported. |
+| External benchmarks: MUCS 2021 Hindi-English test (OpenSLR-104) and AI4Bharat Lahaja (random 1000-clip subsets) | Run on Colab 2026-12-22 (whisper-small, WER only). Numbers in `results/external/NUMBERS-2026-12-22.md`; the transcript files were lost when Colab reclaimed the GPU, so a re-run is pending. |
+| **Entity test set: Lahaja-shopping** (`hebench/lahaja_shopping.py`) | Lahaja's shopping/payment commands, entities labelled automatically from the reference text; 19 native languages. Built and tested offline; **results not yet run.** Replaces the self-recorded prompt set, which will not be recorded. |
 
 ## Quick start
 
@@ -39,7 +39,9 @@ Mine missing alias spellings from the **dev** hypotheses (`make dev`), never fro
 
 ## Results
 
-**Not yet run.** This section will hold the test-split table with 95% bootstrap CIs and paired differences once real recordings exist (see `docs/DATA_PROTOCOL.md`).
+**Lahaja-shopping: not yet run.** This section will hold the test-split table (brand/price/qty recall, WER, runaway rate, per-native-language breakdown) with speaker-clustered 95% bootstrap CIs. Run `notebooks/run_on_colab.ipynb`; it saves every transcript to Google Drive as it is produced.
+
+WER-only numbers on the public MUCS/Lahaja subsets from 2026-12-22 are in `results/external/NUMBERS-2026-12-22.md` (files lost; re-run pending).
 
 ## Design choices
 

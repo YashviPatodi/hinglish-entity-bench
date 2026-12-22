@@ -28,9 +28,12 @@ def _git_commit() -> str | None:
         return None
 
 
-def run_eval(items, transcriber, audio_root: str = ".") -> tuple[list, list[str]]:
+def run_eval(items, transcriber, audio_root: str = ".", checkpoint: Path | None = None) -> tuple[list, list[str]]:
     paths = [str(Path(audio_root) / u.audio) for u in items]
-    hyps = transcriber.transcribe(paths)
+    if checkpoint is not None:
+        hyps = transcriber.transcribe(paths, ids=[u.id for u in items], checkpoint=checkpoint)
+    else:
+        hyps = transcriber.transcribe(paths)
     return [score_utterance(u, h) for u, h in zip(items, hyps)], hyps
 
 
@@ -75,13 +78,18 @@ def main() -> None:
         from .asr import WhisperTranscriber
         transcriber = WhisperTranscriber(args.model, args.adapter, args.language,
                                          batch_size=args.batch_size, dtype=args.dtype)
-    scores, hyps = run_eval(items, transcriber, args.audio_root)
-
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    # model runs stream every transcript to disk as it is produced (resumable); point --out at
+    # persistent storage (e.g. mounted Google Drive) so nothing lives only on the GPU machine
+    partial = None if args.hyps else out / f"{args.name}.hyps.partial.jsonl"
+    scores, hyps = run_eval(items, transcriber, args.audio_root, checkpoint=partial)
+
     with open(out / f"{args.name}.hyps.jsonl", "w", encoding="utf-8") as f:
         for u, h in zip(items, hyps):
             f.write(json.dumps({"id": u.id, "hyp": h}, ensure_ascii=False) + "\n")
+    if partial is not None:
+        partial.unlink(missing_ok=True)
     result = {
         "name": args.name, "split": args.split, "n_utterances": len(items),
         "model": args.model, "adapter": args.adapter, "language": args.language,
