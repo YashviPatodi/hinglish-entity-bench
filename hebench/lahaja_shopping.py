@@ -198,7 +198,8 @@ def build(out: str | Path, rows: Iterable[dict] | None = None, seed: int = 13) -
 
     for row, ents in select_rows(counted(rows)):
         stats["selected"] += 1
-        uid = f"lshop{str(row.get('fname') or stats['rows_seen']).strip()}"
+        # row position in the test split: Lahaja's `fname` is NOT unique per clip
+        uid = f"lshop{stats['rows_seen'] - 1:05d}"
         audio, sr = _decode(row["audio_filepath"])
         if len(audio) / sr > MAX_SECONDS:
             stats["skipped_over_30s"] += 1

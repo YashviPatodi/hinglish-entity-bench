@@ -57,3 +57,24 @@ def test_dev_test_split_is_speaker_disjoint_without_shared_text():
     from hebench.normalize import normalize_text
     assert not ({normalize_text(u.text) for u in items if u.split == "dev"}
                 & {normalize_text(u.text) for u in items if u.split == "test"})
+
+
+def test_build_ids_unique_even_when_fname_repeats(tmp_path):
+    np = __import__("pytest").importorskip("numpy")
+    sf = __import__("pytest").importorskip("soundfile")
+    import io
+
+    from hebench.data import load_manifest
+    from hebench.lahaja_shopping import build
+
+    def wav():
+        b = io.BytesIO()
+        sf.write(b, np.zeros(16000, dtype="float32"), 16000, format="WAV")
+        return {"bytes": b.getvalue(), "path": "x.wav"}
+
+    rows = [{"audio_filepath": wav(), "text": f"मुझे {w} सौ रुपये का सामान ख़रीदना है", "normalized": "",
+             "fname": "same", "sp_id": f"s{i % 5}", "native_language": "Marathi"}
+            for i, w in enumerate(["दो", "तीन", "चार", "पांच", "छह", "सात", "आठ", "नौ", "दस", "एक"])]
+    info = build(tmp_path, rows=rows, seed=1)
+    ids = [u.id for u in load_manifest(tmp_path / "manifest.jsonl")]
+    assert len(ids) == len(set(ids)) == info["n_utterances"] == 10
