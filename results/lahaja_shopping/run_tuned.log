@@ -1,0 +1,50 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/479 [00:00<?, ?it/s]Loading weights: 100%|██████████| 479/479 [00:00<00:00, 5331.18it/s]
+[transformers] Passing `generation_config` together with generation-related arguments=({'suppress_tokens', 'begin_suppress_tokens'}) is deprecated and will be removed in future versions. Please pass either a `generation_config` object OR all generation parameters explicitly, but not both.
+transcribed 100/141
+transcribed 141/141
+wer                          0.305   95% CI [0.257, 0.353]
+brand_recall                 0.328   95% CI [0.215, 0.440]
+product_recall               nan   95% CI [nan, nan]
+price_recall                 0.667   95% CI [0.568, 0.763]
+qty_recall                   0.567   95% CI [0.360, 0.800]
+entity_recall                0.534   95% CI [0.466, 0.608]
+utterance_all_entities_ok    0.496   95% CI [0.415, 0.579]
+latin_word_recall            nan   95% CI [nan, nan]
+runaway_rate                 0.000   95% CI [0.000, 0.000]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/245 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 79/245 [00:00<00:00, 775.28it/s]Loading weights: 100%|██████████| 245/245 [00:00<00:00, 1878.34it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\hebench\evaluate.py", line 121, in <module>
+    main()
+    ~~~~^^
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\hebench\evaluate.py", line 89, in main
+    scores, hyps = run_eval(items, transcriber, args.audio_root, checkpoint=partial)
+                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\hebench\evaluate.py", line 34, in run_eval
+    hyps = transcriber.transcribe(paths, ids=[u.id for u in items], checkpoint=checkpoint)
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\hebench\asr.py", line 127, in transcribe
+    stream = self.pipe((audio_paths[i] for i in order), batch_size=self.batch_size,
+             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                       generate_kwargs=self.generate_kwargs()) if order else []
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\.venv\Lib\site-packages\transformers\pipelines\automatic_speech_recognition.py", line 295, in __call__
+    return super().__call__(inputs, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\.venv\Lib\site-packages\transformers\pipelines\base.py", line 1314, in __call__
+    return self.get_iterator(
+           ~~~~~~~~~~~~~~~~~^
+        inputs, num_workers, batch_size, preprocess_params, forward_params, postprocess_params
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\.venv\Lib\site-packages\transformers\pipelines\base.py", line 1367, in get_iterator
+    collate_fn = no_collate_fn if batch_size == 1 else pad_collate_fn(self.tokenizer, feature_extractor)
+                                                       ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Desktop\Projects\Hinglish\hinglish-entity-bench\.venv\Lib\site-packages\transformers\pipelines\base.py", line 135, in pad_collate_fn
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Pipeline with tokenizer without pad_token cannot do batching. You can try to set it with `pipe.tokenizer.pad_token_id = model.config.eos_token_id`.

@@ -38,7 +38,7 @@ class WhisperTranscriber:
 
     def __init__(self, model: str = "openai/whisper-small", adapter: str | None = None,
                  language: str | None = None, device: str | None = None, batch_size: int = 16,
-                 dtype: str = "auto"):
+                 dtype: str = "auto", generation_config: str | None = None):
         import torch
         from transformers import WhisperForConditionalGeneration, WhisperProcessor, pipeline
 
@@ -49,7 +49,18 @@ class WhisperTranscriber:
             dtype = "float16" if device.startswith("cuda") else "float32"
         self.dtype = dtype
         proc = WhisperProcessor.from_pretrained(model)
+        if proc.tokenizer.pad_token is None:
+            # some fine-tunes ship a tokenizer without a pad token, which blocks batching;
+            # stock Whisper pads with <|endoftext|>, so use the same
+            proc.tokenizer.pad_token = proc.tokenizer.eos_token
         net = WhisperForConditionalGeneration.from_pretrained(model)
+        self.generation_config = generation_config
+        if generation_config:
+            # Some community fine-tunes ship a pre-2023 generation config without lang_to_id/task_to_id,
+            # so `language=` cannot be set. Borrow the config of the base model the fine-tune was made
+            # from (same tokenizer, so the token ids are identical); weights are untouched.
+            from transformers import GenerationConfig
+            net.generation_config = GenerationConfig.from_pretrained(generation_config)
         if adapter:
             from peft import PeftModel
             net = PeftModel.from_pretrained(net, adapter).merge_and_unload()

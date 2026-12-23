@@ -1,0 +1,13 @@
+Loading weights:   0%|          | 0/245 [00:00<?, ?it/s]Loading weights:  21%|██        | 52/245 [00:00<00:00, 517.29it/s]Loading weights: 100%|██████████| 245/245 [00:00<00:00, 1895.17it/s]
+[transformers] Passing `generation_config` together with generation-related arguments=({'begin_suppress_tokens', 'suppress_tokens'}) is deprecated and will be removed in future versions. Please pass either a `generation_config` object OR all generation parameters explicitly, but not both.
+transcribed 100/141
+transcribed 141/141
+wer                          0.941   95% CI [0.908, 0.972]
+brand_recall                 0.552   95% CI [0.415, 0.694]
+product_recall               nan   95% CI [nan, nan]
+price_recall                 0.740   95% CI [0.646, 0.839]
+qty_recall                   0.800   95% CI [0.680, 0.944]
+entity_recall                0.684   95% CI [0.605, 0.761]
+utterance_all_entities_ok    0.652   95% CI [0.564, 0.738]
+latin_word_recall            nan   95% CI [nan, nan]
+runaway_rate                 0.000   95% CI [0.000, 0.000]

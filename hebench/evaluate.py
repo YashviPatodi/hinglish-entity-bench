@@ -52,6 +52,8 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--dtype", default="auto", choices=["auto", "float32", "float16"],
                     help="model precision; auto = float16 on GPU, float32 on CPU")
+    ap.add_argument("--generation-config", default=None,
+                    help="take Whisper's generation config from this base model (for fine-tunes whose own is outdated)")
     ap.add_argument("--cluster", default="none", choices=CLUSTERS,
                     help="bootstrap unit: utterances (none) or whole speakers / templates (recordings for MUCS)")
     ap.add_argument("--lexicon", default="data/lexicon.json",
@@ -77,7 +79,8 @@ def main() -> None:
     else:
         from .asr import WhisperTranscriber
         transcriber = WhisperTranscriber(args.model, args.adapter, args.language,
-                                         batch_size=args.batch_size, dtype=args.dtype)
+                                         batch_size=args.batch_size, dtype=args.dtype,
+                                         generation_config=args.generation_config)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     # model runs stream every transcript to disk as it is produced (resumable); point --out at
@@ -98,6 +101,7 @@ def main() -> None:
         "date": dt.date.today().isoformat(),
         "code_commit": _git_commit(),
         "dtype": None if args.hyps else transcriber.dtype,
+        "generation_config": None if args.hyps else transcriber.generation_config,
         "batch_size": None if args.hyps else args.batch_size,
         "rescored_from": args.hyps,
         "metrics": aggregate(scores),
