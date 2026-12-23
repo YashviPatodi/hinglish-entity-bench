@@ -14,7 +14,7 @@ Voice assistants for Indian users hear sentences like *"mujhe ₹500 se kam ka N
 | CLI pipeline with replayed hypotheses (CI runs it end to end) | Implemented, tested |
 | Whisper evaluation, LoRA training, audio preparation | Smoke-tested end to end with whisper-tiny on **synthetic TTS clips** (`scripts/smoke_pipeline.py`); bugs found that way are fixed and covered by tests. **Not yet run on real recordings.** |
 | External benchmarks: MUCS 2021 Hindi-English test (OpenSLR-104) and AI4Bharat Lahaja (random 1000-clip subsets) | Run on Colab 2026-12-22 (whisper-small, WER only). Numbers in `results/external/NUMBERS-2026-12-22.md`; the transcript files were lost when Colab reclaimed the GPU, so a re-run is pending. |
-| **Entity test set: Lahaja-shopping** (`hebench/lahaja_shopping.py`) | Lahaja's shopping/payment commands, entities labelled automatically from the reference text; 19 native languages. Built and tested offline; **results not yet run.** Replaces the self-recorded prompt set, which will not be recorded. |
+| **Entity test set: Lahaja-shopping** (`hebench/lahaja_shopping.py`) | Lahaja's shopping/payment commands, entities labelled automatically from the reference text; 19 native languages. Run 2026-12-23 with whisper-small (results below). Replaces the self-recorded prompt set, which will not be recorded. |
 
 ## Quick start
 
@@ -39,9 +39,36 @@ Mine missing alias spellings from the **dev** hypotheses (`make dev`), never fro
 
 ## Results
 
-**Lahaja-shopping: not yet run.** This section will hold the test-split table (brand/price/qty recall, WER, runaway rate, per-native-language breakdown) with speaker-clustered 95% bootstrap CIs. Run `notebooks/run_on_colab.ipynb`; it saves every transcript to Google Drive as it is produced.
+### Lahaja-shopping (entity test set), whisper-small, run 2026-12-23
 
-WER-only numbers on the public MUCS/Lahaja subsets from 2026-12-22 are in `results/external/NUMBERS-2026-12-22.md` (files lost; re-run pending).
+141 test commands (shopping and payments) from 80 speakers with 19 native languages, from the public
+[AI4Bharat Lahaja](https://huggingface.co/datasets/ai4bharat/Lahaja) test set; 96 prices, 67 brands
+and 30 quantities, labelled automatically from the reference text (`hebench/lahaja_shopping.py`).
+Laptop RTX 2050, fp16, batch 4, code `d1fa784`. 95% CIs resample whole speakers.
+Files: `results/lahaja_shopping/` (transcripts, metrics JSON, reports).
+
+| `--language` | entity recall | brand | price | qty | all entities right | WER | runaway |
+|---|---|---|---|---|---|---|---|
+| hi | 0.21 [0.15, 0.27] | 0.16 [0.08, 0.26] | 0.24 [0.16, 0.34] | 0.23 [0.05, 0.44] | 0.20 [0.14, 0.26] | 0.93 [0.76, 1.14] | 0.085 [0.04, 0.13] |
+| en | 0.73 [0.67, 0.80] | 0.51 [0.38, 0.63] | 0.88 [0.81, 0.94] | 0.77 [0.59, 0.92] | 0.69 [0.62, 0.76] | 1.10 [0.94, 1.43] | 0.007 [0.00, 0.02] |
+
+What this says, and what it does not:
+- **English mode gets far more entities right** (+0.52 entity recall, paired CI [+0.43, +0.60]).
+  It writes prices as digits ("Rs 6000") and brands in Roman script ("Tata"), while Hindi mode often
+  misspells them ("नौ हज़ार" -> "नाव हाजा", "टाटा" -> "ताता").
+- **But English mode translates instead of transcribing** ("Tata coffee ... which I haven't ordered
+  yet"), so its WER against Devanagari references is meaningless, and words other than entities are
+  often lost. Neither mode is usable as-is for a Hindi voice assistant.
+- Entity scoring is strict: a non-standard spelling such as "चार्सो" for "चार सौ" counts as a miss.
+- Alias mining used dev speakers only and added two spellings (`data/lexicon_lahaja_shopping.json`):
+  Hindi-mode brand recall 0.149 -> 0.164, entity recall 0.207 -> 0.212; English mode unchanged
+  (`REPORT-lahaja-shopping.before-lexicon.md` vs `REPORT-lahaja-shopping.md`).
+- Per native language: `results/lahaja_shopping/BY-NATIVE-LANGUAGE.md`. Most groups have 2-9
+  speakers, so the differences there are not conclusions.
+- No fine-tuning results: Lahaja is test-only (see `docs/LIMITATIONS.md`).
+
+WER-only numbers on random MUCS-104 / Lahaja subsets from 2026-12-22 are in
+`results/external/NUMBERS-2026-12-22.md` (transcripts lost when Colab reclaimed the GPU; re-run pending).
 
 ## Design choices
 

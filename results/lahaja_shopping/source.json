@@ -1,0 +1,28 @@
+{
+  "dataset": "Lahaja-shopping: AI4Bharat Lahaja (test) shopping/payment commands",
+  "url": "https://huggingface.co/datasets/ai4bharat/Lahaja",
+  "licence": "CC BY 4.0 (as stated in the dataset card body; the HF sidebar tag differs - check)",
+  "rules_sha256": "72e1a185102386ea8ba3e3ef844e421f72fc3c160b3c2ec81f9a716759387485",
+  "seed": 13,
+  "rows_seen": 6152,
+  "selected": 183,
+  "skipped_over_30s": 0,
+  "dev_speakers": 20,
+  "test_speakers": 80,
+  "dev_dropped_shared_text": 0,
+  "n_utterances": 183,
+  "n_test": 141,
+  "n_dev": 42,
+  "test_entities": {
+    "price": 96,
+    "brand": 67,
+    "qty": 30
+  },
+  "hours": 0.476,
+  "test_native_languages": 19,
+  "template_field": "speaker's native language (accent group)",
+  "speaker_field": "sp_id",
+  "note": "read speech; Devanagari references with English brand names written in Devanagari; entities labelled automatically from reference text (see hebench/lahaja_shopping.py)",
+  "warnings": [],
+  "date": "2026-12-23"
+}

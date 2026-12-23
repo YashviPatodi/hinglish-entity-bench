@@ -1,0 +1,459 @@
+{
+  "name": "lshop-dev-small-hi",
+  "split": "dev",
+  "n_utterances": 42,
+  "model": "openai/whisper-small",
+  "adapter": null,
+  "language": "hi",
+  "manifest_sha256": "f1b71faf2864dcfc6204640dbc96f71ca238070bbad4769d2165a15bf67b0566",
+  "lexicon": "data/lexicon.json",
+  "lexicon_sha256": "241fea5ee79487c7a21a879d92ae9288da2cbab5d2bfe1f782a113198e00a06d",
+  "date": "2026-12-23",
+  "code_commit": "d1fa784",
+  "dtype": "float16",
+  "batch_size": 4,
+  "rescored_from": null,
+  "metrics": {
+    "wer": 0.6909581646423751,
+    "brand_recall": 0.13793103448275862,
+    "product_recall": NaN,
+    "price_recall": 0.3333333333333333,
+    "qty_recall": 0.75,
+    "entity_recall": 0.26666666666666666,
+    "utterance_all_entities_ok": 0.21428571428571427,
+    "latin_word_recall": NaN,
+    "runaway_rate": 0.023809523809523808
+  },
+  "bootstrap_cluster": "speaker",
+  "ci95": {
+    "wer": [
+      0.5902255639097744,
+      0.8485273492286115
+    ],
+    "brand_recall": [
+      0.0,
+      0.27586206896551724
+    ],
+    "price_recall": [
+      0.125,
+      0.5652173913043478
+    ],
+    "qty_recall": [
+      0.0,
+      1.0
+    ],
+    "entity_recall": [
+      0.12727272727272726,
+      0.40298507462686567
+    ],
+    "utterance_all_entities_ok": [
+      0.10810810810810811,
+      0.32608695652173914
+    ],
+    "runaway_rate": [
+      0.0,
+      0.07692307692307693
+    ]
+  },
+  "by_template": {
+    "Bengali": {
+      "wer": 0.6027397260273972,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.16666666666666666,
+      "qty_recall": NaN,
+      "entity_recall": 0.1111111111111111,
+      "utterance_all_entities_ok": 0.14285714285714285,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 7
+    },
+    "Hindi": {
+      "wer": 0.5,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": 1.0,
+      "entity_recall": 0.25,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 3
+    },
+    "Kannada": {
+      "wer": 0.918918918918919,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.5,
+      "qty_recall": NaN,
+      "entity_recall": 0.3333333333333333,
+      "utterance_all_entities_ok": 0.5,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "Kashmiri": {
+      "wer": 0.5625,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": NaN,
+      "qty_recall": 0.0,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "Konkani": {
+      "wer": 0.375,
+      "brand_recall": 1.0,
+      "product_recall": NaN,
+      "price_recall": NaN,
+      "qty_recall": NaN,
+      "entity_recall": 1.0,
+      "utterance_all_entities_ok": 1.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 1
+    },
+    "Maithili": {
+      "wer": 0.7857142857142857,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 1.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.5,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 1
+    },
+    "Malayalam": {
+      "wer": 0.7352941176470589,
+      "brand_recall": NaN,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "Marathi": {
+      "wer": 0.6363636363636364,
+      "brand_recall": 0.3333333333333333,
+      "product_recall": NaN,
+      "price_recall": 0.5,
+      "qty_recall": NaN,
+      "entity_recall": 0.375,
+      "utterance_all_entities_ok": 0.3333333333333333,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 6
+    },
+    "Nepali": {
+      "wer": 0.5535714285714286,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 1.0,
+      "qty_recall": 1.0,
+      "entity_recall": 0.6666666666666666,
+      "utterance_all_entities_ok": 0.3333333333333333,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 3
+    },
+    "Odia": {
+      "wer": 0.5526315789473685,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "Punjabi": {
+      "wer": 1.28,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.25,
+      "qty_recall": NaN,
+      "entity_recall": 0.14285714285714285,
+      "utterance_all_entities_ok": 0.2,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.2,
+      "n": 5
+    },
+    "Sindhi": {
+      "wer": 0.6744186046511628,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": NaN,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "Telugu": {
+      "wer": 0.6153846153846154,
+      "brand_recall": 0.2,
+      "product_recall": NaN,
+      "price_recall": 0.3333333333333333,
+      "qty_recall": 1.0,
+      "entity_recall": 0.3333333333333333,
+      "utterance_all_entities_ok": 0.3333333333333333,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 6
+    }
+  },
+  "by_speaker": {
+    "6012000339299": {
+      "wer": 0.6136363636363636,
+      "brand_recall": 0.3333333333333333,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.25,
+      "utterance_all_entities_ok": 0.3333333333333333,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 3
+    },
+    "7057700309544": {
+      "wer": 0.375,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 1
+    },
+    "7887200370373": {
+      "wer": 0.5625,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": NaN,
+      "qty_recall": 0.0,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "7890700345627": {
+      "wer": 0.6744186046511628,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": NaN,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "8015100392843": {
+      "wer": 0.5833333333333334,
+      "brand_recall": NaN,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "8117700306552": {
+      "wer": 0.5535714285714286,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 1.0,
+      "qty_recall": 1.0,
+      "entity_recall": 0.6666666666666666,
+      "utterance_all_entities_ok": 0.3333333333333333,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 3
+    },
+    "8210100347379": {
+      "wer": 1.9210526315789473,
+      "brand_recall": NaN,
+      "product_recall": NaN,
+      "price_recall": 0.5,
+      "qty_recall": NaN,
+      "entity_recall": 0.5,
+      "utterance_all_entities_ok": 0.5,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.5,
+      "n": 2
+    },
+    "8396500346827": {
+      "wer": 0.5777777777777777,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.5,
+      "qty_recall": NaN,
+      "entity_recall": 0.3333333333333333,
+      "utterance_all_entities_ok": 0.3333333333333333,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 3
+    },
+    "8410300329795": {
+      "wer": 0.5526315789473685,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "8763200302208": {
+      "wer": 0.7894736842105263,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 1.0,
+      "qty_recall": 1.0,
+      "entity_recall": 0.6666666666666666,
+      "utterance_all_entities_ok": 0.5,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "8889500323237": {
+      "wer": 0.8095238095238095,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "9434300345750": {
+      "wer": 0.7352941176470589,
+      "brand_recall": NaN,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "9494200345618": {
+      "wer": 0.4,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 1
+    },
+    "9495600350097": {
+      "wer": 0.7857142857142857,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 1.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.5,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 1
+    },
+    "9591700380987": {
+      "wer": 0.7636363636363637,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "9593500301510": {
+      "wer": 0.6415094339622641,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.0,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    },
+    "9627300374422": {
+      "wer": 0.375,
+      "brand_recall": 1.0,
+      "product_recall": NaN,
+      "price_recall": NaN,
+      "qty_recall": NaN,
+      "entity_recall": 1.0,
+      "utterance_all_entities_ok": 1.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 1
+    },
+    "9675200380192": {
+      "wer": 0.5454545454545454,
+      "brand_recall": 0.5,
+      "product_recall": NaN,
+      "price_recall": 1.0,
+      "qty_recall": NaN,
+      "entity_recall": 0.6,
+      "utterance_all_entities_ok": 0.5,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 4
+    },
+    "9846200342474": {
+      "wer": 0.5,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.0,
+      "qty_recall": 1.0,
+      "entity_recall": 0.25,
+      "utterance_all_entities_ok": 0.0,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 3
+    },
+    "9879000343609": {
+      "wer": 0.918918918918919,
+      "brand_recall": 0.0,
+      "product_recall": NaN,
+      "price_recall": 0.5,
+      "qty_recall": NaN,
+      "entity_recall": 0.3333333333333333,
+      "utterance_all_entities_ok": 0.5,
+      "latin_word_recall": NaN,
+      "runaway_rate": 0.0,
+      "n": 2
+    }
+  },
+  "warnings": []
+}

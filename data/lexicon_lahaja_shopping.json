@@ -1,0 +1,7 @@
+{
+  "_note": "Extra correct spellings for Lahaja-shopping brands, mined from DEV-speaker outputs only (2026-12-23, whisper-small hi/en). Only spellings that are genuine ways to write the brand are added; misrecognitions (ताता, मोभी क्वेख, Ola Mani, google page) are not.",
+  "brands": [
+    {"name": "payu", "aliases": ["पेयु"]},
+    {"name": "google pay", "aliases": ["गुगल पे"]}
+  ]
+}
