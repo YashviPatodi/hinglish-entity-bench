@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hinglish Entity Bench: does speech recognition get the words that matter?</title>
+<meta name="description" content="A benchmark of whether speech recognition gets brands, prices and quantities right in Indian shopping and payment voice commands, tested on real speakers of 19 native languages.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <span class="logo">Hinglish Entity Bench</span>
+    <nav>
+      <a href="#found">Findings</a>
+      <a href="#explore">Examples</a>
+      <a href="#accents">Accents</a>
+      <a href="#method">Method</a>
+      <a href="https://github.com/YashviPatodi/hinglish-entity-bench">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <p class="eyebrow">Speech recognition for Indian voice commerce</p>
+  <h1>Does speech recognition get the important words right?</h1>
+  <p class="lede">When someone tells a payments app to send money, most of the sentence can be a little wrong and the app still works. <strong>The amount, the brand and the quantity cannot.</strong> This benchmark checks exactly those words, on real recordings of people from all over India.</p>
+
+  <figure class="example">
+    <figcaption>
+      <span class="label">One real command</span>
+      <span class="hi" lang="hi">नौ हज़ार रुपये मेरे डिफ़ॉल्ट एम स्वाइप खाते से मेरे अन्य लिंक किए गए खाते में ट्रांसफ़र करें</span>
+      <span class="en">“Transfer <mark>nine thousand rupees</mark> from my default MSwipe account to my other linked account.”</span>
+    </figcaption>
+    <ol class="outputs">
+      <li class="miss"><span class="who">Whisper, Hindi setting</span><span class="said" lang="hi">नाव हाजा रुपय मेरे दिपाल्ट आम्स्वाइप खाते से …</span><span class="verdict">Amount lost: “nine thousand” became nonsense</span></li>
+      <li class="miss"><span class="who">Whisper, English setting</span><span class="said">transfer my other links to my default aimswipe</span><span class="verdict">Amount lost: it disappeared</span></li>
+      <li class="hit"><span class="who">Whisper fine-tuned on Hindi</span><span class="said" lang="hi">नौ हजार रूपए मेरे डिफॉल्ट एम्स वाइप खाते से …</span><span class="verdict">Amount right</span></li>
+      <li class="hit"><span class="who">Whisper fine-tuned on Hinglish</span><span class="said">Nau hazaar rupe mera default AIMS wife khaate se …</span><span class="verdict">Amount right</span></li>
+    </ol>
+  </figure>
+</section>
+
+<section id="found" class="band">
+  <div class="wrap">
+    <h2>What I found</h2>
+    <div class="findings">
+      <article><h3>Standard Whisper misses most of what matters</h3><p>In its Hindi setting it gets only about <strong>one in five</strong> brands, prices and quantities right. The words come out misspelled in ways no app could understand.</p></article>
+      <article><h3>Switching to English is not a fix</h3><p>It catches far more amounts and brand names, but it <em>translates</em> the sentence instead of writing down what was said, so the rest of the command is often lost or changed.</p></article>
+      <article><h3>Indian fine-tunes close much of the gap</h3><p>A Whisper model of the same size, fine-tuned on public Hindi speech, gets about <strong>half</strong> of them right. A Hinglish fine-tune does better still while writing an honest transcript.</p></article>
+      <article><h3>The remaining gap is the real work</h3><p>Even the best model here still drops some numbers and brand names. Those are exactly the errors that cost money in a real product.</p></article>
+    </div>
+
+    <div class="chart" id="chart" aria-live="polite">
+      <h3>Share of brands, prices and quantities written correctly</h3>
+      <p class="hint">The bar is the result on all test commands; the thin line shows the range it could plausibly be in (95% confidence, counting each speaker once).</p>
+      <div id="bars"><noscript><p>Turn on JavaScript to see the chart, or read the numbers in <a href="https://github.com/YashviPatodi/hinglish-entity-bench/blob/main/docs/RESULTS.md">RESULTS.md</a>.</p></noscript></div>
+    </div>
+  </div>
+</section>
+
+<section id="explore" class="wrap">
+  <h2>Explore every example</h2>
+  <p class="sub">All <span data-fill="n_items">141</span> test commands, from <span data-fill="n_speakers">80</span> speakers. Pick a model to see what it wrote. <span class="chip hit small">✓</span> means the word was written correctly, <span class="chip miss small">✗</span> means it was missed.</p>
+
+  <div class="controls" role="group" aria-label="Filters">
+    <div class="models" id="modelPick" role="radiogroup" aria-label="Model"></div>
+    <div class="filters">
+      <label>Native language <select id="fLang"><option value="">All</option></select></label>
+      <label>Word type <select id="fType"><option value="">All</option><option value="brand">Brand</option><option value="price">Price</option><option value="qty">Quantity</option></select></label>
+      <label class="check"><input type="checkbox" id="fMiss"> Only where this model missed something</label>
+      <label class="search">Search <input type="search" id="fText" placeholder="e.g. Paytm, refund, किलो"></label>
+    </div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="cards" class="cards"><noscript><p>Turn on JavaScript to browse the examples.</p></noscript></div>
+  <button id="more" class="more" hidden>Show more</button>
+</section>
+
+<section id="accents" class="band">
+  <div class="wrap">
+    <h2>Does the speaker's accent matter?</h2>
+    <p class="sub">Every speaker here is speaking Hindi, but their first language differs. Each cell is the share of key words written correctly for that group. <strong>Groups are small</strong> (2 to 9 speakers each), so treat differences as hints, not conclusions.</p>
+    <div class="table-scroll"><table id="langTable"><caption class="sr">Share of key words right, by native language and model</caption></table></div>
+  </div>
+</section>
+
+<section id="method" class="wrap">
+  <h2>How the test is built</h2>
+  <div class="method">
+    <article><h3>Real voices, many accents</h3><p>The recordings come from <a href="https://huggingface.co/datasets/ai4bharat/Lahaja">AI4Bharat Lahaja</a>, public Hindi speech from speakers of <span data-fill="n_languages">19</span> native languages. I picked out the shopping and payment commands.</p></article>
+    <article><h3>Labels from fixed rules</h3><p>Brands, prices and quantities are found in the reference text by a written rule that was fixed before any model was run. Its fingerprint is saved, so it can't be quietly tuned. I also read every brand label by hand.</p></article>
+    <article><h3>Fair to both scripts</h3><p>“Tata” and “टाटा” both count. So do “9000”, “नौ हज़ार” and “nau hazaar”. Models are not punished for choosing Roman or Devanagari script.</p></article>
+    <article><h3>Honest uncertainty</h3><p>Every result has a confidence range that counts each speaker once. That way, a speaker with many clips can't make a result look more certain than it is.</p></article>
+    <article><h3>No peeking at the test</h3><p>Speakers are split into a small development group and a test group. Any tuning of the scoring uses only the development group.</p></article>
+    <article><h3>Reproducible</h3><p>Every run saves its transcripts, code version and settings. All of them are in the repository, along with a list of everything that could make the results misleading.</p></article>
+  </div>
+  <p class="notdone"><strong>Not done yet:</strong> training my own fine-tuned model. The code exists, but there is no openly licensed Hinglish shopping dataset to train it on.</p>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p><a href="https://github.com/YashviPatodi/hinglish-entity-bench">Code and all results on GitHub</a> · <a href="https://github.com/YashviPatodi/hinglish-entity-bench/blob/main/docs/RESULTS.md">Every number</a> · <a href="https://github.com/YashviPatodi/hinglish-entity-bench/blob/main/docs/LIMITATIONS.md">Limitations</a></p>
+  <p class="small">Speech text: <a href="https://huggingface.co/datasets/ai4bharat/Lahaja">AI4Bharat Lahaja</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: a subset of shopping and payment commands was selected, and English meanings were added (approximate, written for this site). No audio is hosted here. Models: OpenAI Whisper, <a href="https://huggingface.co/vasista22/whisper-hindi-small">vasista22/whisper-hindi-small</a>, <a href="https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Swift">Oriserve/Whisper-Hindi2Hinglish-Swift</a>. Site code: MIT.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
