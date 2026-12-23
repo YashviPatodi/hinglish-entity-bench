@@ -1,6 +1,9 @@
 name: Deploy website
-# Publishes site/ to GitHub Pages. Manual only until Pages is switched on for this repository.
+# Publishes site/ to GitHub Pages whenever the site changes on main.
 on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read

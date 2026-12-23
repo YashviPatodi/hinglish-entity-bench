@@ -2,6 +2,8 @@
 
 **Does speech recognition get the important words right when Indians speak to a shopping or payments app?**
 
+**Try it in your browser:** [yashvipatodi.github.io/hinglish-entity-bench](https://yashvipatodi.github.io/hinglish-entity-bench/). Browse all 141 test commands with English meanings, see which brands, prices and quantities each model got right, and filter by the speaker's native language.
+
 When someone tells a voice assistant *"नौ हज़ार रुपये मेरे डिफ़ॉल्ट एम स्वाइप खाते से ... ट्रांसफ़र करें"* ("transfer nine thousand rupees from my default M-Swipe account"), most of the sentence can be slightly wrong and the app still works. But if the **amount**, the **brand** or the **quantity** is wrong, the money goes to the wrong place or the wrong product is ordered.
 
 The usual score for speech recognition, word error rate, treats every word the same. This project scores the words that matter instead: **brands, prices and quantities**. It tests on real recordings of people from all over India.
