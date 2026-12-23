@@ -1,6 +1,6 @@
 # Lahaja-shopping test: entity recall by speaker's native language
 
-whisper-small, lexicon `data/lexicon_lahaja_shopping.json`. Point estimates only: most groups have 1-8 speakers, so these are indicative, not conclusions.
+whisper-small, lexicon `data/lexicon_lahaja_shopping.json`. Point estimates only: groups have 2-9 speakers, so these are indicative, not conclusions.
 
 | Native language | clips | speakers | entity recall, hi mode | entity recall, en mode |
 |---|---|---|---|---|

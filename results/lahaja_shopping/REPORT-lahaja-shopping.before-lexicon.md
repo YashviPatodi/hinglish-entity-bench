@@ -2,7 +2,7 @@
 
 Bootstrap resamples speakers (80 clusters).
 Values with 95% bootstrap CI. Small n means wide intervals. WER and runaway_rate (hypothesis > 2x reference length, usually repetition loops): lower is better; all other metrics: higher is better. latin_word_recall: share of the Roman-script (English) words of a mixed-script reference found in the hypothesis.
-Lexicon: `data/lexicon.json` sha256 241fea5ee794
+Lexicon: manifest aliases only
 
 | run | wer | entity_recall | brand_recall | price_recall | qty_recall | utterance_all_entities_ok | runaway_rate |
 |---|---|---|---|---|---|---|---|

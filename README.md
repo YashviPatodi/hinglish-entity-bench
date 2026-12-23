@@ -12,7 +12,8 @@ Voice assistants for Indian users hear sentences like *"mujhe ₹500 se kam ka N
 | Number parser (digits, English, Hindi/Devanagari words, sau/hazaar/lakh) | Implemented, unit-tested (see limits) |
 | Metrics: normalised WER, brand/product/price/qty recall, utterance-level success, bootstrap and paired-bootstrap CIs | Implemented, unit-tested |
 | CLI pipeline with replayed hypotheses (CI runs it end to end) | Implemented, tested |
-| Whisper evaluation, LoRA training, audio preparation | Smoke-tested end to end with whisper-tiny on **synthetic TTS clips** (`scripts/smoke_pipeline.py`); bugs found that way are fixed and covered by tests. **Not yet run on real recordings.** |
+| Whisper evaluation | **Run on real recordings**: Lahaja-shopping (2026-12-23, results below) and MUCS-104 / Lahaja WER subsets (2026-12-22). |
+| LoRA training, audio preparation for self-recorded clips | Smoke-tested end to end with whisper-tiny on **synthetic TTS clips** only (`scripts/smoke_pipeline.py`). **Not run on real data**: there is no licensed Hinglish shopping training set (Lahaja is test-only). |
 | External benchmarks: MUCS 2021 Hindi-English test (OpenSLR-104) and AI4Bharat Lahaja (random 1000-clip subsets) | Run on Colab 2026-12-22 (whisper-small, WER only). Numbers in `results/external/NUMBERS-2026-12-22.md`; the transcript files were lost when Colab reclaimed the GPU, so a re-run is pending. |
 | **Entity test set: Lahaja-shopping** (`hebench/lahaja_shopping.py`) | Lahaja's shopping/payment commands, entities labelled automatically from the reference text; 19 native languages. Run 2026-12-23 with whisper-small (results below). Replaces the self-recorded prompt set, which will not be recorded. |
 
@@ -22,14 +23,18 @@ Voice assistants for Indian users hear sentences like *"mujhe ₹500 se kam ka N
 pip install -e ".[dev]"            # core + tests
 python -m pytest -q                # unit + e2e tests, no GPU needed (audio/tokenizer tests skip without the [asr] extras)
 
-# 1. generate prompts, record them (docs/DATA_PROTOCOL.md), convert audio
+# Lahaja-shopping (what the results below use; needs the [asr,external] extras and a free HF login for Lahaja)
+python -m hebench.lahaja_shopping --out data/external/lahaja_shopping
+# then the evaluate/report commands in notebooks/run_on_colab.ipynb, section 1
+
+# Self-recorded protocol (unused: nothing was recorded). 1. generate prompts, record them (docs/DATA_PROTOCOL.md), convert audio
 python -m hebench.gen_prompts --n 150 --speakers s1,s2,s3,s4 --out data
 python -m hebench.prepare_audio --raw raw_recordings --manifest data/manifest.jsonl --out data/audio
 
 # 2. split by speaker (or --by template), validate
 python -m hebench.split --manifest data/manifest.jsonl --out data/manifest.split.jsonl --by speaker
 
-# 3. GPU extras: baselines, LoRA, report
+# 3. GPU extras: baselines, LoRA, report (self-recorded protocol only; not run)
 pip install -e ".[asr]"
 make smoke                         # optional: whole pipeline on synthetic TTS clips (proves the code runs; NOT results)
 make baseline dev lora report      # or run notebooks/run_on_colab.ipynb
@@ -81,14 +86,14 @@ WER-only numbers on random MUCS-104 / Lahaja subsets from 2026-12-22 are in
 
 | Run | Question |
 |---|---|
-| whisper-small, `--language hi` | What does the default Hindi setting do to brands, which are English words? |
-| whisper-small, `--language en` | Does English mode keep brands but lose Hindi words and numbers? |
-| whisper-small + LoRA | Does a small fine-tune reduce entity errors on unseen speakers? |
-| split `--by template` | Does it generalise to sentence structures it has not seen? |
-| optional: a Hinglish-tuned Whisper from Hugging Face | How far is a larger public model from this? |
+| whisper-small, `--language hi` | What does the default Hindi setting do to brands, which are English words? **Done (Lahaja-shopping).** |
+| whisper-small, `--language en` | Does English mode keep brands but lose Hindi words and numbers? **Done: it keeps entities and translates the rest.** |
+| whisper-small + LoRA | Does a small fine-tune reduce entity errors on unseen speakers? **Not run (no training data).** |
+| split `--by template` | Does it generalise to sentence structures it has not seen? **Not run.** |
+| optional: a Hinglish-tuned Whisper from Hugging Face | How far is a larger public model from this? **Not run.** |
 | external: MUCS-104 test, `--language hi` / `en` | How does Whisper do on real code-switched Hinglish from many speakers (WER only)? |
 | external: Lahaja, `--language hi` | How much does WER vary across Hindi accents (breakdown by native state)? |
-| external: MUCS-104 test, base vs LoRA | Does the shopping fine-tune make general Hinglish worse? |
+| external: MUCS-104 test, base vs LoRA | Does the shopping fine-tune make general Hinglish worse? **Not run.** |
 
 ## Layout
 
