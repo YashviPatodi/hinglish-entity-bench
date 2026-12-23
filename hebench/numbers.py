@@ -78,6 +78,11 @@ _add(7, "सेवन")
 _add(8, "एट")
 _add(9, "नाइन")
 _add(10, "टेन")
+for _v, _ws in {11: "इलेवन", 12: "ट्वेल्व", 13: "थर्टीन", 14: "फोर्टीन फ़ोर्टीन", 15: "फिफ्टीन फ़िफ़्टीन",
+                16: "सिक्सटीन", 17: "सेवनटीन", 18: "एटीन", 19: "नाइनटीन", 20: "ट्वेंटी",
+                30: "थर्टी", 40: "फोर्टी फ़ोर्टी", 50: "फिफ्टी फ़िफ़्टी", 60: "सिक्सटी सिक्स्टी",
+                70: "सेवेंटी सेवनटी", 80: "एटी", 90: "नाइंटी नाइनटी"}.items():
+    _add(_v, *_ws.split())
 
 _MULT_RAW = {
     "sau": 100, "सौ": 100, "hundred": 100,
@@ -97,8 +102,16 @@ NUMBER_CONTEXT = {normalize_text(w) for w in (
     "kilo kg kilogram gram grams litre liter litres packet packets dozen bottle bottles piece pieces "
     "किलो किलोग्राम ग्राम लीटर पैकेट दर्जन बोतल पीस डिब्बा डिब्बे"
 ).split()}
-_ENGLISH_TENS = {normalize_text(w) for w in ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")}
-_ENGLISH_ONES = {normalize_text(w) for w in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")}
+# English number words, Roman and Devanagari (used for "twenty five" and the price idiom
+# "two ninety nine" = 299, "twelve ninety" = 1290)
+_ENGLISH_TENS = {normalize_text(w) for w in (
+    "twenty thirty forty fifty sixty seventy eighty ninety "
+    "ट्वेंटी थर्टी फोर्टी फ़ोर्टी फिफ्टी फ़िफ़्टी सिक्सटी सिक्स्टी सेवेंटी सेवनटी एटी नाइंटी नाइनटी").split()}
+_ENGLISH_ONES = {normalize_text(w) for w in (
+    "one two three four five six seven eight nine वन टू थ्री फोर फ़ोर फाइव फ़ाइव सिक्स सेवन एट नाइन").split()}
+_ENGLISH_TEENS = {normalize_text(w) for w in (
+    "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen "
+    "टेन इलेवन ट्वेल्व थर्टीन फोर्टीन फ़ोर्टीन फिफ्टीन फ़िफ़्टीन सिक्सटीन सेवनटीन एटीन नाइनटीन").split()}
 
 
 def _is_digits(tok: str) -> bool:
@@ -135,7 +148,8 @@ def _scan(tokens: list[str]) -> list[tuple[int, int, int]]:
         elif _is_digits(tok):
             kind, val = "unit", int(tok)
         elif tok in WORDS:
-            if tok in _AMBIGUOUS and not active and nxt not in MULT and nxt not in NUMBER_CONTEXT:
+            if (tok in _AMBIGUOUS and not active and nxt not in MULT and nxt not in NUMBER_CONTEXT
+                    and nxt not in _ENGLISH_TENS and nxt not in _ENGLISH_TEENS):
                 flush(i)
                 continue
             kind, val = "unit", WORDS[tok]
@@ -143,9 +157,13 @@ def _scan(tokens: list[str]) -> list[tuple[int, int, int]]:
             flush(i)
             continue
 
+        hundreds_idiom = False
         if kind == "unit" and active and last_kind == "unit":
             english_combine = last_tok in _ENGLISH_TENS and tok in _ENGLISH_ONES
-            if not english_combine:
+            # "two ninety (nine)": a lone English 1-19 then English tens/teens = hundreds
+            hundreds_idiom = (i - start == 1 and total == 0 and last_tok in (_ENGLISH_ONES | _ENGLISH_TEENS)
+                              and tok in (_ENGLISH_TENS | _ENGLISH_TEENS))
+            if not (english_combine or hundreds_idiom):
                 flush(i)
         if not active:
             start = i
@@ -156,6 +174,8 @@ def _scan(tokens: list[str]) -> list[tuple[int, int, int]]:
             else:
                 total += (cur if cur else 1) * val
                 cur = 0
+        elif hundreds_idiom:
+            cur = cur * 100 + val
         else:
             cur += val
         last_kind = kind

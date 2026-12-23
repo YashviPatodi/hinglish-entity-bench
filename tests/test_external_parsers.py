@@ -78,3 +78,20 @@ def test_ambiguous_number_before_unit_or_currency():
     assert extract_numbers(tokenize("दो किलो आटा")) == [2]
     assert extract_numbers(tokenize("ek packet maggi do")) == [1]
     assert extract_numbers(tokenize("mujhe do")) == []
+
+
+def test_english_price_idioms_roman_and_devanagari():
+    from hebench.normalize import tokenize
+    from hebench.numbers import extract_numbers
+
+    def n(s):
+        return extract_numbers(tokenize(s))
+
+    assert n("इसकी प्राइस टू नाइंटी नाइन रुपये है") == [299]
+    assert n("only two ninety nine rupees") == [299]
+    assert n("twelve ninety nine") == [1299]
+    assert n("one twenty") == [120]
+    assert n("twenty five rupees") == [25]
+    assert n("फिफ्टी रुपये") == [50]
+    assert n("seven nine eight") == [7, 9, 8]  # phone digits stay separate
+    assert n("सेवन नाइन एट") == [7, 9, 8]

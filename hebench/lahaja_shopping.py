@@ -34,6 +34,7 @@ from typing import Iterable
 from .data import Entity, Utterance, save_manifest, validate
 from .external import LAHAJA_ID, MAX_SECONDS, _decode, _write_source, _write_wav
 from .normalize import normalize_text, tokenize
+from . import numbers as numbers_module
 from .numbers import _scan
 
 COMMERCE_WORDS = {normalize_text(w) for w in (
@@ -103,7 +104,8 @@ def rules_sha256() -> str:
     parts = [json.dumps(sorted(COMMERCE_WORDS), ensure_ascii=False), json.dumps(sorted(CURRENCY_WORDS)),
              json.dumps(sorted(UNIT_WORDS)), json.dumps(sorted(BRANDS)),
              json.dumps(BRANDS_DEVANAGARI, ensure_ascii=False, sort_keys=True),
-             inspect.getsource(label_entities), inspect.getsource(is_selected)]
+             inspect.getsource(label_entities), inspect.getsource(is_selected),
+             inspect.getsource(numbers_module)]  # the number parser is part of the labelling rule
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
 
 
