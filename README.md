@@ -39,15 +39,6 @@ The numbers, with confidence intervals and a breakdown by the speaker's native l
 - **No peeking at the test.** Speakers are split into a small development group and a test group. Any tuning of the scoring, such as adding a spelling variant of a brand, uses only the development group.
 - **Reproducible.** Every run saves its transcripts, the exact code version and the settings used, and all of them are in `results/`.
 
-## What is done and what is not
-
-| | |
-|---|---|
-| Done | The benchmark, its tests and automatic checks, and results for four Whisper models on real speech from 19 native-language groups. |
-| Not done | Training my own fine-tuned model (LoRA). The code for it exists and has been tested on synthetic audio, but there is no openly licensed Hinglish shopping dataset to train it on. The test data (Lahaja) is test-only, so it can't be used for training. |
-
-Everything that could make these results misleading is written down in **[docs/LIMITATIONS.md](docs/LIMITATIONS.md)**. Please read it before quoting a number.
-
 ## Try it yourself
 
 ```bash
@@ -63,7 +54,7 @@ To rebuild the test set and run the models, open **[notebooks/run_on_colab.ipynb
 hebench/    the benchmark: scoring, number reading (Hindi, English and Roman Hindi), test-set builder, model runner
 tests/      automatic tests, run on every change
 results/    every transcript and score from the runs above
-docs/       RESULTS.md (all numbers), LIMITATIONS.md (read before quoting), DATA_PROTOCOL.md (an unused recording plan)
+docs/       RESULTS.md (all numbers), DATA_PROTOCOL.md (an unused recording plan)
 notebooks/  run_on_colab.ipynb (rebuild and rerun everything)
 ```
 

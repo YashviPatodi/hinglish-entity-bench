@@ -88,7 +88,7 @@ mark { background: #fde9c8; color: inherit; padding: 0 2px; border-radius: 3px; 
 .chip.hit { background: var(--hit-bg); color: var(--hit); }
 .chip.miss { background: var(--miss-bg); color: var(--miss); }
 .chip.small { padding: 0 7px; font-size: 13px; }
-.chip .t { font-weight: 400; opacity: .8; }
+.chip .t { font-weight: 400; }
 .said { background: var(--band); border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
 .said .lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-family: var(--sans); }
 details { margin-top: 10px; font-size: 15px; }
