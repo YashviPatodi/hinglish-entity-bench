@@ -15,7 +15,6 @@
       <a href="#found">Findings</a>
       <a href="#explore">Examples</a>
       <a href="#accents">Accents</a>
-      <a href="#method">Method</a>
       <a href="https://github.com/YashviPatodi/hinglish-entity-bench">GitHub</a>
     </nav>
   </div>
@@ -86,18 +85,6 @@
   </div>
 </section>
 
-<section id="method" class="wrap">
-  <h2>How the test is built</h2>
-  <div class="method">
-    <article><h3>Real voices, many accents</h3><p>The recordings come from <a href="https://huggingface.co/datasets/ai4bharat/Lahaja">AI4Bharat Lahaja</a>, public Hindi speech from speakers of <span data-fill="n_languages">19</span> native languages. I picked out the shopping and payment commands.</p></article>
-    <article><h3>Labels from fixed rules</h3><p>Brands, prices and quantities are found in the reference text by a written rule that was fixed before any model was run. Its fingerprint is saved, so it can't be quietly tuned. I also read every brand label by hand.</p></article>
-    <article><h3>Fair to both scripts</h3><p>“Tata” and “टाटा” both count. So do “9000”, “नौ हज़ार” and “nau hazaar”. Models are not punished for choosing Roman or Devanagari script.</p></article>
-    <article><h3>Honest uncertainty</h3><p>Every result has a confidence range that counts each speaker once. That way, a speaker with many clips can't make a result look more certain than it is.</p></article>
-    <article><h3>No peeking at the test</h3><p>Speakers are split into a small development group and a test group. Any tuning of the scoring uses only the development group.</p></article>
-    <article><h3>Reproducible</h3><p>Every run saves its transcripts, code version and settings. All of them are in the repository, along with a list of everything that could make the results misleading.</p></article>
-  </div>
-  <p class="notdone"><strong>Not done yet:</strong> training my own fine-tuned model. The code exists, but there is no openly licensed Hinglish shopping dataset to train it on.</p>
-</section>
 </main>
 
 <footer class="wrap foot">
